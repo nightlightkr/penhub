@@ -30,7 +30,7 @@ window.SCHEDULE_CONFIG = {
     { label: "치지직", url: "https://chzzk.naver.com/d288cb4e5f9bc93986b7afdb00aae46c" },
     { label: "유튜브", url: "https://www.youtube.com/@yeonini_wav" },
     { label: "X", url: "" },
-    { label: "노래책", url: "" },
+    { label: "노래책", url: "https://app.notion.com/p/3aa6154c775f800787d0cc29e0a81bfb" },
     { label: "팬카페", url: "https://cafe.naver.com/buldakjoa" }
   ],
 
@@ -107,9 +107,7 @@ window.SCHEDULE_CONFIG = {
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; min-height:100vh;
-  background-color:var(--paper);
-  background-image:radial-gradient(var(--dot) 1px, transparent 1.3px);
-  background-size:22px 22px;
+  background-color:#4C4670;   /* 배경 그림(wall.gif)의 벽 색. 그림이 뜨기 전이나 없을 때 보인다 */
   color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.55;
   word-break:keep-all; overflow-wrap:anywhere;
   -webkit-font-smoothing:antialiased;
@@ -119,9 +117,20 @@ a{color:inherit}
 [hidden]{display:none !important}
 :focus-visible{outline:3px solid var(--lav); outline-offset:2px; border-radius:8px}
 
+/* 코너 화면 뒤에 깔리는 도트 방 그림. 화면을 꽉 채우고, 내용은 가운데 종이 기둥(.wrap) 위에 올라간다 */
+.wallbg{position:fixed; inset:0; z-index:-1; background:#4C4670 url(wall.gif) center bottom / cover no-repeat; image-rendering:pixelated}
+.wallbg canvas{display:none; width:100%; height:100%; object-fit:cover; object-position:center bottom; image-rendering:pixelated}
+.wallbg.still{background-image:none}
+.wallbg.still canvas{display:block}
+body.on-landing .wallbg{display:none}
 .wrap{
-  max-width:1180px; margin:0 auto;
+  container-type:inline-size;   /* 아래 @container 규칙은 화면이 아니라 이 기둥의 너비를 기준으로 한다 */
+  width:min(100%, max(780px, 54vw)); max-width:1040px; min-height:100vh; margin:0 auto;
   padding:28px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
+  background-color:color-mix(in srgb, var(--paper) 95%, transparent);
+  background-image:radial-gradient(var(--dot) 1px, transparent 1.3px);
+  background-size:22px 22px;
+  box-shadow:0 0 0 3px rgba(21,18,42,.5), 0 0 60px rgba(21,18,42,.35);
 }
 @media (min-width:720px){ .wrap{padding:44px 32px 56px} }
 
@@ -160,7 +169,7 @@ a{color:inherit}
 
 /* 책상(홈) */
 .home{display:grid; gap:30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"note" "week" "desk"}
-@media (min-width:960px){
+@container (min-width:700px){
   .home{grid-template-columns:300px minmax(0,1fr); grid-template-areas:"note week" "desk desk"; align-items:start; column-gap:38px}
 }
 .weekcard{
@@ -250,7 +259,7 @@ body.on-landing{background:#15122A; background-image:none}
 .k-value small{margin-left:3px; font-size:16px; color:var(--ink-soft)}
 .k-note{display:block; font-size:12.5px; color:var(--ink-soft)}
 .stat-grid{display:grid; gap:22px; grid-template-columns:minmax(0,1fr)}
-@media (min-width:860px){ .stat-grid{grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start} }
+@container (min-width:700px){ .stat-grid{grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start} }
 .brow{display:grid; grid-template-columns:minmax(0, 104px) minmax(0,1fr) 46px; gap:12px; align-items:center; padding:5px 6px; border-radius:6px}
 .brow:hover{background:color-mix(in srgb, var(--lav) 9%, transparent)}
 .blabel{display:flex; align-items:center; gap:7px; min-width:0; font-size:14.5px}
@@ -334,7 +343,7 @@ body.on-landing{background:#15122A; background-image:none}
 
 /* 놀거리: 룰렛·낙서장·출석 */
 .rl-wrap{display:grid; gap:24px; grid-template-columns:minmax(0,1fr); max-width:860px}
-@media (min-width:760px){ .rl-wrap{grid-template-columns:minmax(0,1fr) 300px; align-items:start} }
+@container (min-width:640px){ .rl-wrap{grid-template-columns:minmax(0,1fr) 300px; align-items:start} }
 .rl-stage{position:relative; width:100%; max-width:440px; margin:0 auto}
 .rl-wheel{display:block; width:100%; height:auto; transition:transform 4.2s cubic-bezier(.12,.6,.1,1)}
 .rl-pointer{position:absolute; left:50%; top:-6px; z-index:1; width:0; height:0; transform:translateX(-50%); border-left:13px solid transparent; border-right:13px solid transparent; border-top:26px solid var(--marker); filter:drop-shadow(0 1px 0 var(--line))}
@@ -357,7 +366,7 @@ body.on-landing{background:#15122A; background-image:none}
 
 /* 일정 */
 .layout{display:grid; gap:30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"cal" "panel"}
-@media (min-width:960px){
+@container (min-width:900px){
   .layout{grid-template-columns:300px minmax(0,1fr); grid-template-areas:"panel cal"; align-items:start; column-gap:38px}
 }
 
@@ -461,7 +470,7 @@ body.on-landing{background:#15122A; background-image:none}
 .dots{display:none}
 .cal-foot{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px}
 
-@media (max-width:640px){
+@container (max-width:600px){
   .cal{padding:16px 10px 10px}
   .cal-head{flex-wrap:nowrap; gap:8px}
   .cal-head h2{font-size:32px; gap:6px}
@@ -559,6 +568,7 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
 </style>
 </head>
 <body>
+<div id="wallbg" class="wallbg" aria-hidden="true"><canvas width="960" height="540"></canvas></div>
 <div id="view-landing" class="landing" data-view="landing" hidden>
   <div class="scene">
     <canvas id="scene-img" class="scene-img" width="320" height="180" role="img" aria-label="창밖으로 바다가 보이는 방. 책상 위에 컴퓨터와 TV가 놓여 있어요."></canvas>
@@ -1330,7 +1340,7 @@ function renderAll(){ renderFilters(); renderCalendar(); renderPanel(); renderNo
 function selectDay(key, scroll){
   state.selected = key;
   renderCalendar(); renderPanel();
-  if (scroll && matchMedia('(max-width: 959px)').matches){
+  if (scroll && $('#panel').getBoundingClientRect().top > $('.cal').getBoundingClientRect().top + 40){   // 목록이 달력 아래에 있을 때만
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('#panel').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
   }
@@ -1413,8 +1423,13 @@ const SECTIONS = [
 const READY = SECTIONS.filter(s => s.ready && document.querySelector(`[data-view="${s.id}"]`));
 
 function renderDesk(){
-  const tiles = READY.map(s => h('a', { class: 'obj', href: `#/${s.id}` },
-    h('span', { html: s.icon, style: 'display:contents' }), h('b', null, s.label), h('span', null, s.desc)));
+  const book = (CONFIG.LINKS || []).find(l => l && /노래책/.test(l.label || '') && safeUrl(l.url));
+  const tiles = READY.map(s => {
+    // 시트에 노래 목록이 없는 동안에는 노래책 입구가 공식 노래책(노션)으로 바로 열린다
+    const out = s.id === 'songs' && book && !extras.songs.some(x => x.title);
+    return h('a', out ? { class: 'obj', href: safeUrl(book.url), target: '_blank', rel: 'noopener' } : { class: 'obj', href: `#/${s.id}` },
+      h('span', { html: s.icon, style: 'display:contents' }), h('b', null, s.label), h('span', null, out ? '노션에서 열려요' : s.desc));
+  });
   if (CONFIG.SHOW_COMING_SOON){
     for (const s of SECTIONS.filter(x => !READY.includes(x))){
       tiles.push(h('div', { class: 'obj soon' },
@@ -1701,7 +1716,7 @@ function setExtras(next){
     const list = next[key] || [];
     if (JSON.stringify(list) === JSON.stringify(extras[key])) continue;   // 안 바뀐 코너는 그대로 둔다 (풀던 퀴즈가 끊기지 않게)
     extras[key] = list;
-    if (key === 'songs') renderSongs(); else if (key === 'timeline') renderTimeline(); else if (key === 'quiz') quizReset(); else renderLanding();
+    if (key === 'songs'){ renderSongs(); renderDesk(); } else if (key === 'timeline') renderTimeline(); else if (key === 'quiz') quizReset(); else renderLanding();
   }
 }
 async function loadExtras(){
@@ -1753,6 +1768,14 @@ function renderSongs(){
   $('#songs-tools').hidden = $('#songs-random').hidden = !all.length;
   if (!all.length){
     $('#songs-sub').textContent = ''; $('#songs-pick').hidden = true;
+    if (official){
+      $('#songs-official').hidden = true;
+      $list.replaceChildren(h('div', { class: 'card', style: 'max-width:560px' },
+        h('h3', null, '노래책은 노션에 있어요'),
+        h('p', { style: 'margin:0 0 16px; font-size:15px; color:var(--ink-soft)' }, '부를 수 있는 노래 목록이 노션 페이지에 정리돼 있어요.'),
+        h('a', { class: 'btn primary', href: safeUrl(official.url), target: '_blank', rel: 'noopener' }, '노래책 열기')));
+      return;
+    }
     $list.replaceChildren(h('p', { class: 'empty' }, mode === 'loading' ? '노래 목록을 불러오는 중이에요.'
       : `아직 노래 목록이 없어요. 구글 시트에 '${TABS.songs}' 탭을 만들고 첫 줄에 제목, 가수, 태그, 링크를 적은 뒤 노래를 채우면 여기에 나타나요.`));
     return;
@@ -2095,6 +2118,19 @@ if (landingOk){
   };
   sceneImg.src = SCENE.src;
   setInterval(drawScene, 20e3);
+}
+
+/* ---------- 코너 화면 배경 (wall.gif) ----------
+   움직임 줄이기를 켜 둔 기기에서는 움직이는 그림 대신 첫 장면만 멈춘 채로 보여 준다 */
+if (matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const wall = new Image();
+  wall.onload = () => {
+    const c = $('#wallbg canvas');
+    c.width = wall.naturalWidth; c.height = wall.naturalHeight;
+    c.getContext('2d').drawImage(wall, 0, 0);
+    $('#wallbg').classList.add('still');
+  };
+  wall.src = 'wall.gif';
 }
 
 /* ---------- 캘린더 파일(.ics) ---------- */
