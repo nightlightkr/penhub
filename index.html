@@ -29,7 +29,7 @@ window.SCHEDULE_CONFIG = {
   LINKS: [
     { label: "치지직", url: "https://chzzk.naver.com/d288cb4e5f9bc93986b7afdb00aae46c" },
     { label: "유튜브", url: "https://www.youtube.com/@yeonini_wav" },
-    { label: "X", url: "" },
+    { label: "X", url: "https://x.com/SeoYeoeun_" },
     { label: "노래책", url: "https://app.notion.com/p/3aa6154c775f800787d0cc29e0a81bfb" },
     { label: "팬카페", url: "https://cafe.naver.com/buldakjoa" }
   ],
@@ -71,13 +71,16 @@ window.SCHEDULE_CONFIG = {
 };
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%239A7FDB'%3E%3Cellipse cx='32' cy='42' rx='14' ry='12'/%3E%3Cellipse cx='13' cy='26' rx='6' ry='8'/%3E%3Cellipse cx='25' cy='14' rx='6' ry='8'/%3E%3Cellipse cx='39' cy='14' rx='6' ry='8'/%3E%3Cellipse cx='51' cy='26' rx='6' ry='8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4C4670">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>try{var t=localStorage.getItem('yeoeun:theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
 
 <style>
+/* 도트 폰트 Galmuri (SIL OFL 1.1, fonts/LICENSE.txt). 14는 15px의 배수, 11은 12px의 배수에서 가장 또렷해요 */
+@font-face{font-family:"Galmuri14"; src:url(fonts/Galmuri14.woff2) format("woff2"); font-display:swap}
+@font-face{font-family:"Galmuri11"; src:url(fonts/Galmuri11.woff2) format("woff2"); font-display:swap}
 :root{
   --paper:#F7F4FC; --dot:#DCD2EF; --card:#FFFFFF;
   --ink:#2F2545; --ink-soft:#6B6184; --line:#2F2545; --rule:#E4DDF2;
@@ -85,9 +88,10 @@ window.SCHEDULE_CONFIG = {
   --note:#FFF3C4; --note-ink:#3B3020; --note-soft:#857652; --tape:rgba(154,127,219,.34);
   --btn-bg:#5E45A8; --btn-ink:#FFFFFF;
   --c-talk:#9A7FDB; --c-song:#EC86AF; --c-game:#5AA3DE; --c-collab:#45B894; --c-special:#E0A62A; --c-off:#A9A2B8; --c-etc:#B39DDB;
-  --hand:"Gaegu","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --wobble:255px 15px 225px 15px / 15px 225px 15px 255px;
+  --px:"Galmuri14","Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif;     /* 15·30·45px에 쓰는 글꼴 */
+  --px-s:"Galmuri11","Galmuri14","Apple SD Gothic Neo","Malgun Gothic",sans-serif;   /* 12·24·36px에 쓰는 글꼴 */
+  --hand:var(--px); --body:var(--px);
+  --wobble:0;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -116,10 +120,9 @@ html{-webkit-text-size-adjust:100%}
 body{
   margin:0; min-height:100vh;
   background-color:#4C4670;   /* 배경 그림(wall.webp)의 벽 색. 그림이 뜨기 전이나 없을 때 보인다 */
-  color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.55;
+  color:var(--ink); font-size:15px; line-height:1.6;
   word-break:keep-all; overflow-wrap:anywhere;
-  -webkit-font-smoothing:antialiased;
-}
+  -webkit-font-smoothing:antialiased; font-family:var(--px)}
 button{font:inherit; color:inherit}
 a{color:inherit}
 [hidden]{display:none !important}
@@ -142,18 +145,16 @@ body.on-landing .wallbg{display:none}
 
 /* ---------- header ---------- */
 .top{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px 24px; margin-bottom:30px}
-.brand h1{margin:0; font-family:var(--hand); font-weight:700; font-size:clamp(42px, 8vw, 66px); line-height:1; letter-spacing:-.01em}
+.brand h1{margin:0; font-weight:700; font-size:36px; line-height:1.1; font-family:var(--px-s)}
 .wave{display:block; width:min(310px, 80%); height:16px; margin:6px 0 10px -2px; overflow:visible}
-.sub{margin:0; color:var(--ink-soft); font-size:15px}
-.dday{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:10px 0 0; font-family:var(--hand); font-size:22px; line-height:1.2}
+.sub{margin:0; color:var(--ink-soft); font-size:15px; font-family:var(--px)}
+.dday{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:10px 0 0; font-size:24px; line-height:1.2; font-family:var(--px-s)}
 .dday .dd-next{padding:0 4px; font-weight:700; background:linear-gradient(transparent 58%, color-mix(in srgb, var(--gold) 55%, transparent) 58%)}
 .top-actions{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
 .mark{
   display:inline-flex; align-items:center; min-height:44px; padding:6px 16px 3px;
-  background:var(--card); border:2px solid var(--line); border-radius:var(--wobble);
-  font-family:var(--hand); font-weight:700; font-size:21px; line-height:1; text-decoration:none; color:var(--ink);
-  transition:transform .15s ease;
-}
+  background:var(--card); border:2px solid var(--line); border-radius:var(--wobble); font-weight:700; font-size:15px; line-height:1; text-decoration:none; color:var(--ink);
+  transition:transform .15s ease; font-family:var(--px)}
 .mark:hover{transform:rotate(-2.5deg)}
 .icon-btn{
   width:44px; height:44px; display:grid; place-items:center; padding:0;
@@ -165,8 +166,7 @@ body.on-landing .wallbg{display:none}
   margin:-10px 0 26px; padding:10px 14px;
   border:1.5px dashed var(--lav); border-radius:10px;
   background:color-mix(in srgb, var(--lav) 10%, var(--card));
-  font-size:14.5px;
-}
+  font-size:15px; font-family:var(--px)}
 .status[data-kind="error"]{border-color:var(--marker); background:color-mix(in srgb, var(--marker) 8%, var(--card))}
 .status code{font-family:inherit; padding:0 4px; border-radius:4px; background:color-mix(in srgb, var(--lav) 18%, var(--card))}
 
@@ -184,23 +184,23 @@ body.on-landing .wallbg{display:none}
   box-shadow:4px 5px 0 color-mix(in srgb, var(--lav) 40%, transparent);
 }
 @media (min-width:720px){ .weekcard{padding:22px 24px 18px} }
-.week-range{color:var(--ink-soft); font-size:14.5px}
+.week-range{color:var(--ink-soft); font-size:15px; font-family:var(--px)}
 .wrow{display:grid; grid-template-columns:72px minmax(0,1fr); gap:6px; align-items:start; border-bottom:1px dashed var(--rule)}
 .wrow:last-child{border-bottom:0}
 .wrow.today{background:color-mix(in srgb, var(--lav) 9%, transparent)}
 .wday{display:flex; align-items:baseline; gap:7px; padding:11px 0 0 6px}
-.wday b{position:relative; font-family:var(--hand); font-size:27px; line-height:1.1}
-.wday span{font-size:13px; color:var(--ink-soft)}
+.wday b{position:relative; font-size:24px; line-height:1.1; font-family:var(--px-s)}
+.wday span{font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
 .wday .circle{position:absolute; inset:-5px -8px; pointer-events:none}
 .wday .circle svg{display:block; width:100%; height:100%; overflow:visible}
 .wrow.sun .wday b{color:var(--marker)}
 .wrow.sat .wday b{color:var(--sat)}
 .wrow.past .wday{opacity:.55}
 .wevs .item{border-bottom:0; padding:8px 6px 8px 4px}
-.wnone{margin:0; padding:14px 4px 13px; font-size:14.5px; color:var(--ink-soft); opacity:.75}
+.wnone{margin:0; padding:14px 4px 13px; font-size:15px; color:var(--ink-soft); opacity:.75; font-family:var(--px)}
 .week-foot{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px}
 .desk{grid-area:desk; min-width:0}
-.desk h2{margin:6px 0 14px; font-family:var(--hand); font-weight:700; font-size:32px; line-height:1.1}
+.desk h2{margin:6px 0 14px; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
 .desk-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:18px 16px}
 .obj{
   display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:138px; padding:16px 14px 14px;
@@ -211,11 +211,11 @@ body.on-landing .wallbg{display:none}
 .obj:nth-child(4n+1){--r:-1.1deg} .obj:nth-child(4n+2){--r:.8deg} .obj:nth-child(4n+3){--r:-.5deg} .obj:nth-child(4n){--r:1deg}
 a.obj:hover{transform:rotate(0deg) translateY(-3px)}
 .obj svg{width:48px; height:48px; margin-bottom:6px; color:var(--lav-deep)}
-.obj b{font-family:var(--hand); font-size:24px; line-height:1.1}
-.obj span{font-size:13.5px; color:var(--ink-soft)}
+.obj b{ font-size:24px; line-height:1.1; font-family:var(--px-s)}
+.obj span{font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
 .obj.soon{background:transparent; border-style:dashed; border-color:var(--ink-soft); box-shadow:none; color:var(--ink-soft)}
 .obj.soon svg{color:var(--ink-soft); opacity:.7}
-.obj .soon-tag{margin-top:auto; padding:0 8px; border:1.5px dashed var(--ink-soft); border-radius:999px; font-size:12px}
+.obj .soon-tag{margin-top:auto; padding:0 8px; border:1.5px dashed var(--ink-soft); border-radius:999px; font-size:12px; font-family:var(--px-s)}
 @media (prefers-reduced-motion: reduce){ .obj{transition:none} }
 
 /* 첫 화면 (도트 방) */
@@ -230,10 +230,10 @@ body.on-landing{background:#15122A; background-image:none}
 .hot:hover, .hot:focus-visible{outline:max(2px, .25vw) solid #FFF6C9; outline-offset:0; background:rgba(255,246,201,.12); border-radius:0}
 .hot::after{
   content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
-  padding:4px 10px; background:#15122A; border:2px solid #FFF6C9; color:#FFF6C9; font-size:14px; white-space:nowrap; opacity:0; pointer-events:none;
-}
+  padding:4px 10px; background:#15122A; border:2px solid #FFF6C9; color:#FFF6C9; font-size:15px; white-space:nowrap; opacity:0; pointer-events:none; font-family:var(--px)}
 .hot.tip-below::after{bottom:auto; top:calc(100% + 8px)}
 .hot.tip-right::after{left:0; transform:none}
+.hot.tip-left::after{left:auto; right:0; transform:none}
 .hot:hover::after, .hot:focus-visible::after{opacity:1}
 .landing-links{display:none; flex-wrap:wrap; justify-content:center; gap:10px; padding:14px 16px}
 .landing-links .btn{background:#211C3B; border-color:#CFC4E8; color:#EEE8F8}
@@ -249,59 +249,59 @@ body.on-landing{background:#15122A; background-image:none}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bar:#A089E6} }
 :root[data-theme="dark"]{--bar:#A089E6}
 .page-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px 20px; margin-bottom:22px}
-.page-head h2{margin:0; font-family:var(--hand); font-weight:700; font-size:38px; line-height:1.05}
-.page-sub{margin:6px 0 0; color:var(--ink-soft); font-size:14.5px}
+.page-head h2{margin:0; font-weight:700; font-size:36px; line-height:1.05; font-family:var(--px-s)}
+.page-sub{margin:6px 0 0; color:var(--ink-soft); font-size:15px; font-family:var(--px)}
 .seg{display:flex; flex-wrap:wrap; gap:6px}
-.seg button{min-height:38px; padding:3px 14px; border:1.5px solid var(--rule); border-radius:999px; background:transparent; color:var(--ink-soft); font-size:14.5px; cursor:pointer}
+.seg button{min-height:38px; padding:3px 14px; border:1.5px solid var(--rule); border-radius:999px; background:transparent; color:var(--ink-soft); font-size:15px; cursor:pointer; font-family:var(--px)}
 .seg button[aria-pressed="true"]{background:color-mix(in srgb, var(--lav) 18%, var(--card)); border-color:color-mix(in srgb, var(--lav) 55%, var(--card)); color:var(--ink)}
 .card{background:var(--card); border:2px solid var(--line); border-radius:16px 8px 18px 8px / 8px 18px 8px 16px; padding:18px 18px 16px; min-width:0}
-.card h3{margin:0 0 12px; font-family:var(--hand); font-weight:700; font-size:26px; line-height:1.1}
+.card h3{margin:0 0 12px; font-weight:700; font-size:24px; line-height:1.1; font-family:var(--px-s)}
 
 /* 방송 통계 */
 .kpis{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px; margin-bottom:22px}
 .kpi{padding:14px 16px 12px}
-.k-label{display:block; font-size:14px; color:var(--ink-soft)}
-.k-value{display:block; font-size:36px; line-height:1.2; color:var(--ink)}
-.k-value small{margin-left:3px; font-size:16px; color:var(--ink-soft)}
-.k-note{display:block; font-size:12.5px; color:var(--ink-soft)}
+.k-label{display:block; font-size:15px; color:var(--ink-soft); font-family:var(--px)}
+.k-value{display:block; font-size:36px; line-height:1.2; color:var(--ink); font-family:var(--px-s)}
+.k-value small{margin-left:3px; font-size:15px; color:var(--ink-soft); font-family:var(--px)}
+.k-note{display:block; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
 .stat-grid{display:grid; gap:22px; grid-template-columns:minmax(0,1fr)}
 @container (min-width:700px){ .stat-grid{grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start} }
 .brow{display:grid; grid-template-columns:minmax(0, 104px) minmax(0,1fr) 46px; gap:12px; align-items:center; padding:5px 6px; border-radius:6px}
 .brow:hover{background:color-mix(in srgb, var(--lav) 9%, transparent)}
-.blabel{display:flex; align-items:center; gap:7px; min-width:0; font-size:14.5px}
+.blabel{display:flex; align-items:center; gap:7px; min-width:0; font-size:15px; font-family:var(--px)}
 .blabel span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .bdot{flex:none; width:9px; height:9px; border-radius:50%; background:var(--c)}
 .btrack{display:block; height:10px; border-left:1.5px solid var(--rule)}
 .bfill{display:block; height:100%; min-width:3px; background:var(--bar); border-radius:0 4px 4px 0}
-.bval{font-size:14px; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink)}
+.bval{font-size:15px; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink); font-family:var(--px)}
 
 /* 게임 아카이브 */
 .games{display:grid; gap:14px}
 .game{padding:0}
 .game summary{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; padding:14px 18px; cursor:pointer; list-style:none}
 .game summary::-webkit-details-marker{display:none}
-.g-name{font-family:var(--hand); font-weight:700; font-size:27px; line-height:1.15}
-.g-meta{font-size:14px; color:var(--ink-soft)}
+.g-name{ font-weight:700; font-size:24px; line-height:1.15; font-family:var(--px-s)}
+.g-meta{font-size:15px; color:var(--ink-soft); font-family:var(--px)}
 .g-chev{align-self:center; margin-left:auto; width:20px; height:20px; color:var(--ink-soft); transition:transform .15s ease}
 .game[open] .g-chev{transform:rotate(180deg)}
 .g-list{padding:2px 12px 8px; border-top:1px dashed var(--rule)}
 
 /* 글자 입력 칸 (닉네임, 관리 키) */
-.search{flex:1 1 220px; min-width:0; min-height:44px; padding:6px 14px; border:2px solid var(--line); border-radius:var(--wobble); background:var(--card); color:var(--ink); font:inherit; font-size:15.5px}
+.search{flex:1 1 220px; min-width:0; min-height:44px; padding:6px 14px; border:2px solid var(--line); border-radius:var(--wobble); background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-family:var(--px)}
 
 /* 연혁 */
 .tl{position:relative; max-width:760px; padding-left:26px}
 .tl::before{content:""; position:absolute; left:7px; top:6px; bottom:6px; border-left:2px dashed var(--ink-soft); opacity:.55}
-.tl-year{margin:22px 0 8px; font-family:var(--hand); font-weight:700; font-size:30px; line-height:1}
+.tl-year{margin:22px 0 8px; font-weight:700; font-size:30px; line-height:1; font-family:var(--px)}
 .tl-year:first-child{margin-top:0}
 .tl-item{position:relative; padding:8px 0 14px}
 .tl-item::before{content:""; position:absolute; left:-25px; top:15px; width:12px; height:12px; border-radius:50%; background:var(--lav); border:2px solid var(--line)}
 .tl-item.future::before{background:var(--paper); border-style:dashed}
 .tl-item.today::before{background:var(--marker)}
-.tl-date{font-size:13.5px; color:var(--ink-soft)}
-.tl-title{display:block; font-family:var(--hand); font-weight:700; font-size:25px; line-height:1.2}
-.tl-desc{margin:2px 0 0; font-size:15px; white-space:pre-line}
-.tl-item a{font-size:14px; color:var(--lav-deep)}
+.tl-date{font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
+.tl-title{display:block; font-weight:700; font-size:24px; line-height:1.2; font-family:var(--px-s)}
+.tl-desc{margin:2px 0 0; font-size:15px; white-space:pre-line; font-family:var(--px)}
+.tl-item a{font-size:15px; color:var(--lav-deep); font-family:var(--px)}
 
 /* 그림판과 갤러리 */
 
@@ -315,17 +315,23 @@ body.on-landing{background:#15122A; background-image:none}
 .dw-post{margin-top:20px}
 .dw-post-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
 .dw-post-row .search{flex:1 1 180px; max-width:260px}
-.dw-warn{margin:12px 0 0; font-family:var(--hand); font-weight:700; font-size:22px; line-height:1.3; color:var(--marker)}
+.dw-warn{margin:12px 0 0; font-weight:700; font-size:24px; line-height:1.3; color:var(--marker); font-family:var(--px-s)}
 .gal-head{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 16px; margin:34px 0 14px}
-.gal-head h3{margin:0; font-family:var(--hand); font-weight:700; font-size:32px; line-height:1.1}
+.gal-head h3{margin:0; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
 .gal{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:18px 16px}
 .gal-item{margin:0; padding:8px 8px 6px; background:var(--card); border:2px solid var(--line); box-shadow:3px 4px 0 color-mix(in srgb, var(--lav) 40%, transparent)}
 .gal-item img{display:block; width:100%; height:auto; aspect-ratio:4 / 3; background:#fff; image-rendering:pixelated}
-.gal-item figcaption{display:flex; justify-content:space-between; gap:8px; margin-top:6px; font-size:13.5px}
+.gal-open{display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in}
+.gal-mine{margin-left:6px; padding:0 6px; border:1.5px dashed var(--ink-soft); color:var(--ink-soft); font-size:12px; font-family:var(--px-s)}
+.gv-img{display:block; width:100%; height:auto; aspect-ratio:4 / 3; background:#fff; border:3px solid var(--line); image-rendering:pixelated}
+.gv-meta{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin:12px 0 0; font-size:15px; font-family:var(--px)}
+.gv-meta span:last-child{color:var(--ink-soft); font-size:12px; font-family:var(--px-s)}
+.btn[aria-pressed="true"]{background:color-mix(in srgb, var(--marker) 14%, var(--card)); border-color:var(--marker)}
+.gal-item figcaption{display:flex; justify-content:space-between; gap:8px; margin-top:6px; font-size:12px; font-family:var(--px-s)}
 .gal-item figcaption span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .gal-item figcaption span:last-child{flex:none; color:var(--ink-soft)}
 .gal-admin-btns{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
-.gal-admin-btns button{padding:2px 8px; border:1.5px solid var(--marker); border-radius:6px; background:transparent; color:var(--marker); font-size:12.5px; cursor:pointer}
+.gal-admin-btns button{padding:2px 8px; border:1.5px solid var(--marker); border-radius:6px; background:transparent; color:var(--marker); font-size:12px; cursor:pointer; font-family:var(--px-s)}
 
 /* 일정 */
 .layout{display:grid; gap:30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"cal" "panel"}
@@ -348,29 +354,25 @@ body.on-landing{background:#15122A; background-image:none}
   transform:translateX(-50%) rotate(2.5deg); background:var(--tape);
 }
 @keyframes drop{from{opacity:0; transform:translateY(-18px) rotate(-6deg)} to{opacity:1; transform:rotate(-1.4deg)}}
-.note-label{margin:0 0 4px; font-family:var(--hand); font-size:22px; color:var(--note-soft)}
-.when-day{margin:0; font-family:var(--hand); font-weight:700; font-size:clamp(38px, 10vw, 46px); line-height:1.02}
-.when-time{margin:2px 0 0; font-family:var(--hand); font-weight:700; font-size:30px; line-height:1.1; color:var(--lav-deep)}
+.note-label{margin:0 0 4px; font-size:24px; color:var(--note-soft); font-family:var(--px-s)}
+.when-day{margin:0; font-weight:700; font-size:36px; line-height:1.15; font-family:var(--px-s)}
+.when-time{margin:2px 0 0; font-weight:700; font-size:30px; line-height:1.1; color:var(--lav-deep); font-family:var(--px)}
 .left{
-  display:inline-block; margin:12px 0 0; padding:0 3px;
-  font-family:var(--hand); font-size:21px;
-  background:linear-gradient(transparent 60%, color-mix(in srgb, var(--lav) 38%, transparent) 60%);
-}
-.note-title{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 18px; font-size:16.5px; padding-right:40px}
-.note-off{margin:14px 0 0; font-size:14.5px; color:var(--note-soft)}
-.note-with{margin:-10px 0 18px; padding-right:40px; font-size:15px; color:var(--note-soft)}
+  display:inline-block; margin:12px 0 0; padding:0 3px; font-size:15px;
+  background:linear-gradient(transparent 60%, color-mix(in srgb, var(--lav) 38%, transparent) 60%); font-family:var(--px)}
+.note-title{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 18px; font-size:15px; padding-right:40px; font-family:var(--px)}
+.note-off{margin:14px 0 0; font-size:15px; color:var(--note-soft); font-family:var(--px)}
+.note-with{margin:-10px 0 18px; padding-right:40px; font-size:15px; color:var(--note-soft); font-family:var(--px)}
 .note .paw{position:absolute; right:14px; bottom:12px; width:46px; height:46px; color:var(--lav); opacity:.4; transform:rotate(16deg); pointer-events:none}
 
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:44px; padding:6px 18px 3px;
   border:2px solid var(--line); border-radius:var(--wobble);
-  background:var(--card); color:var(--ink);
-  font-family:var(--hand); font-weight:700; font-size:20px; line-height:1;
-  text-decoration:none; cursor:pointer;
-}
+  background:var(--card); color:var(--ink); font-weight:700; font-size:15px; line-height:1;
+  text-decoration:none; cursor:pointer; font-family:var(--px)}
 .btn.primary{background:var(--btn-bg); border-color:var(--btn-bg); color:var(--btn-ink)}
-.btn.small{min-height:40px; padding:4px 14px 2px; font-size:19px}
+.btn.small{min-height:40px; padding:4px 14px 2px; font-size:15px; font-family:var(--px)}
 .btn:disabled{opacity:.45; cursor:default}
 
 /* ---------- calendar ---------- */
@@ -383,20 +385,19 @@ body.on-landing{background:#15122A; background-image:none}
 }
 @media (min-width:720px){ .cal{padding:24px 24px 18px} }
 .cal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px}
-.cal-head h2{margin:0; display:flex; align-items:baseline; gap:10px; font-family:var(--hand); font-weight:700; font-size:42px; line-height:1}
-.cal-head h2 small{font-size:21px; font-weight:400; color:var(--ink-soft)}
+.cal-head h2{margin:0; display:flex; align-items:baseline; gap:10px; font-weight:700; font-size:36px; line-height:1; font-family:var(--px-s)}
+.cal-head h2 small{font-size:15px; font-weight:400; color:var(--ink-soft); font-family:var(--px)}
 .nav{display:flex; align-items:center; gap:8px}
 .filters{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px}
 .fchip{
   display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:3px 12px 3px 10px;
   border:1.5px solid var(--rule); border-radius:999px; background:transparent;
-  color:var(--ink-soft); font-size:14px; cursor:pointer;
-}
+  color:var(--ink-soft); font-size:15px; cursor:pointer; font-family:var(--px)}
 .fchip i{width:10px; height:10px; border-radius:50%; border:2px solid var(--c)}
 .fchip[aria-pressed="true"]{background:color-mix(in srgb, var(--c) 18%, var(--card)); border-color:color-mix(in srgb, var(--c) 55%, var(--card)); color:var(--ink)}
 .fchip[aria-pressed="true"] i{background:var(--c)}
 
-.week{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); padding-bottom:4px; border-bottom:2px solid var(--line); font-family:var(--hand); font-size:19px; color:var(--ink-soft)}
+.week{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); padding-bottom:4px; border-bottom:2px solid var(--line); font-size:15px; color:var(--ink-soft); font-family:var(--px)}
 .week span{padding:0 8px}
 .week span:first-child{color:var(--marker)}
 .week span:last-child{color:var(--sat)}
@@ -410,9 +411,7 @@ body.on-landing{background:#15122A; background-image:none}
 .cell.sel:hover{background:color-mix(in srgb, var(--lav) 16%, transparent)}
 .num{
   position:relative; display:inline-grid; place-items:center; width:34px; height:34px; padding:0;
-  border:0; border-radius:50%; background:none; cursor:pointer;
-  font-family:var(--hand); font-size:22px; line-height:1;
-}
+  border:0; border-radius:50%; background:none; cursor:pointer; font-size:24px; line-height:1; font-family:var(--px-s)}
 .cell.sun .num{color:var(--marker)}
 .cell.sat .num{color:var(--sat)}
 .num .circle{position:absolute; inset:-5px -9px; pointer-events:none}
@@ -422,29 +421,28 @@ body.on-landing{background:#15122A; background-image:none}
   display:block; width:100%; padding:2px 6px 3px; text-align:left;
   border:0; border-left:3px solid var(--c); border-radius:4px 6px 6px 4px;
   background:color-mix(in srgb, var(--c) 18%, var(--card));
-  font-size:12.5px; line-height:1.35; cursor:pointer;
-}
-.chip .t{display:block; color:var(--ink-soft); font-size:11.5px; font-variant-numeric:tabular-nums}
+  font-size:12px; line-height:1.35; cursor:pointer; font-family:var(--px-s)}
+.chip .t{display:block; color:var(--ink-soft); font-size:12px; font-variant-numeric:tabular-nums; font-family:var(--px-s)}
 .chip .n{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .chip.c-off{background:transparent; border:1.5px dashed var(--c-off); border-radius:6px; color:var(--ink-soft); text-align:center}
 .cell.past .chip{opacity:.55}
 .chip.tent{background:transparent; border:1.5px dashed var(--c); border-left:3px dashed var(--c)}
-.more{padding-left:4px; font-size:12px; color:var(--ink-soft)}
+.more{padding-left:4px; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
 .dots{display:none}
 .cal-foot{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px}
 
 @container (max-width:600px){
   .cal{padding:16px 10px 10px}
   .cal-head{flex-wrap:nowrap; gap:8px}
-  .cal-head h2{font-size:32px; gap:6px}
-  .cal-head h2 small{font-size:17px}
+  .cal-head h2{font-size:30px; gap:6px; font-family:var(--px)}
+  .cal-head h2 small{font-size:15px; font-family:var(--px)}
   .nav{gap:6px}
   .nav .icon-btn{width:40px; height:40px}
-  .nav .btn.small{min-height:40px; padding:4px 12px 2px; font-size:18px}
-  .week{font-size:16px; text-align:center}
+  .nav .btn.small{min-height:40px; padding:4px 12px 2px; font-size:15px; font-family:var(--px)}
+  .week{font-size:15px; text-align:center; font-family:var(--px)}
   .week span{padding:0}
   .cell{min-height:60px; padding:4px 2px 6px; text-align:center}
-  .num{width:30px; height:30px; font-size:19px}
+  .num{width:30px; height:30px; font-size:15px; font-family:var(--px)}
   .num .circle{inset:-4px -7px}
   .chips{display:none}
   .dots{display:flex; justify-content:center; gap:3px; height:7px; margin-top:2px}
@@ -461,8 +459,8 @@ body.on-landing{background:#15122A; background-image:none}
   scroll-margin-top:16px;
 }
 .panel-head{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; margin-bottom:8px}
-.panel-head h2{margin:0; font-family:var(--hand); font-weight:700; font-size:28px; line-height:1.1}
-.text-btn{flex-shrink:0; padding:4px 2px; border:0; background:none; color:var(--lav-deep); font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.panel-head h2{margin:0; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
+.text-btn{flex-shrink:0; padding:4px 2px; border:0; background:none; color:var(--lav-deep); font-size:15px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-family:var(--px)}
 .list{display:flex; flex-direction:column}
 .item{
   display:grid; grid-template-columns:4px minmax(0,1fr) auto; align-items:center; gap:12px;
@@ -473,21 +471,21 @@ body.on-landing{background:#15122A; background-image:none}
 .item:hover{background:color-mix(in srgb, var(--lav) 7%, transparent)}
 .item .bar{align-self:stretch; min-height:36px; border-radius:4px; background:var(--c)}
 .item.c-off .bar{background:repeating-linear-gradient(var(--c-off) 0 4px, transparent 4px 8px)}
-.item-when{display:block; font-size:13.5px; color:var(--ink-soft)}
-.item-title{display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.item-when{display:block; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
+.item-title{display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--px)}
 .item.past{opacity:.55}
-.tag{display:inline-block; padding:1px 10px; border-radius:999px; background:color-mix(in srgb, var(--c) 22%, var(--card)); color:var(--ink); font-size:12.5px; white-space:nowrap}
+.tag{display:inline-block; padding:1px 10px; border-radius:999px; background:color-mix(in srgb, var(--c) 22%, var(--card)); color:var(--ink); font-size:12px; white-space:nowrap; font-family:var(--px-s)}
 .note .tag{background:color-mix(in srgb, var(--c) 30%, var(--note)); color:var(--note-ink)}
-.empty{margin:4px 0 8px; color:var(--ink-soft); font-size:15px}
-.item-with{display:block; font-size:13.5px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.tent-tag{display:inline-block; margin-left:6px; padding:0 8px; border:1.5px dashed var(--ink-soft); border-radius:999px; color:var(--ink-soft); font-size:12px; white-space:nowrap; vertical-align:1px}
+.empty{margin:4px 0 8px; color:var(--ink-soft); font-size:15px; font-family:var(--px)}
+.item-with{display:block; font-size:12px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--px-s)}
+.tent-tag{display:inline-block; margin-left:6px; padding:0 8px; border:1.5px dashed var(--ink-soft); border-radius:999px; color:var(--ink-soft); font-size:12px; white-space:nowrap; vertical-align:1px; font-family:var(--px-s)}
 .note .tent-tag{margin-left:0; border-color:var(--note-soft); color:var(--note-soft)}
 
 .c-talk{--c:var(--c-talk)} .c-song{--c:var(--c-song)} .c-game{--c:var(--c-game)}
 .c-collab{--c:var(--c-collab)} .c-special{--c:var(--c-special)} .c-off{--c:var(--c-off)} .c-etc{--c:var(--c-etc)}
 
 /* ---------- footer ---------- */
-.foot{margin-top:44px; padding-top:16px; border-top:1.5px dashed var(--rule); color:var(--ink-soft); font-size:13.5px}
+.foot{margin-top:44px; padding-top:16px; border-top:1.5px dashed var(--rule); color:var(--ink-soft); font-size:12px; font-family:var(--px-s)}
 .foot p{margin:0 0 4px}
 
 /* ---------- dialog ---------- */
@@ -496,38 +494,78 @@ dialog::backdrop{background:rgba(28,20,45,.45); backdrop-filter:blur(2px)}
 .sheet{position:relative; padding:24px 22px 20px; background:var(--card); border:2px solid var(--line); border-radius:18px 8px 20px 10px / 10px 20px 8px 18px}
 dialog[open] .sheet{animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0; transform:scale(.96)}}
-.x{position:absolute; top:8px; right:8px; width:42px; height:42px; padding:0; border:0; border-radius:50%; background:none; color:var(--ink-soft); font-size:28px; line-height:1; cursor:pointer}
-#detail-body h3{margin:10px 0 8px; padding-right:30px; font-family:var(--hand); font-weight:700; font-size:32px; line-height:1.1}
-.d-when{margin:0 0 12px; color:var(--ink-soft); font-size:15.5px}
-.d-memo{margin:0 0 4px; padding:10px 12px; border-radius:8px; background:color-mix(in srgb, var(--lav) 9%, var(--card)); font-size:15px; white-space:pre-line; overflow-wrap:anywhere}
+.x{position:absolute; top:8px; right:8px; width:42px; height:42px; padding:0; border:0; border-radius:50%; background:none; color:var(--ink-soft); font-size:30px; line-height:1; cursor:pointer; font-family:var(--px)}
+#detail-body h3{margin:10px 0 8px; padding-right:30px; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
+.d-when{margin:0 0 12px; color:var(--ink-soft); font-size:15px; font-family:var(--px)}
+.d-memo{margin:0 0 4px; padding:10px 12px; border-radius:8px; background:color-mix(in srgb, var(--lav) 9%, var(--card)); font-size:15px; white-space:pre-line; overflow-wrap:anywhere; font-family:var(--px)}
 .d-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
-.d-with{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; font-size:15px; color:var(--ink-soft)}
-.d-with .who{padding:1px 10px; border:1.5px solid var(--line); border-radius:var(--wobble); background:var(--card); color:var(--ink); font-family:var(--hand); font-size:19px; line-height:1.3}
-.d-tent{margin:0 0 12px; font-size:14.5px; color:var(--ink-soft)}
+.d-with{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; font-size:15px; color:var(--ink-soft); font-family:var(--px)}
+.d-with .who{padding:1px 10px; border:1.5px solid var(--line); border-radius:var(--wobble); background:var(--card); color:var(--ink); font-size:15px; line-height:1.3; font-family:var(--px)}
+.d-tent{margin:0 0 12px; font-size:15px; color:var(--ink-soft); font-family:var(--px)}
 
 /* ---------- week image / tools ---------- */
 dialog.wide{max-width:min(560px, calc(100vw - 32px))}
 dialog.wider{max-width:min(760px, calc(100vw - 32px))}
-.sheet h3.dlg-title{margin:0 0 12px; padding-right:34px; font-family:var(--hand); font-weight:700; font-size:30px; line-height:1.1}
+.sheet h3.dlg-title{margin:0 0 12px; padding-right:34px; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
 .wk-nav{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
-.wk-range{font-family:var(--hand); font-size:22px; text-align:center}
+.wk-range{ font-size:24px; text-align:center; font-family:var(--px-s)}
 .wk-canvas{display:block; width:100%; height:auto; max-height:58vh; object-fit:contain; border:1.5px solid var(--rule); border-radius:10px; background:#F7F4FC}
-.hint{margin:10px 0 0; font-size:13.5px; color:var(--ink-soft)}
-.tool-in{display:block; width:100%; min-height:170px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; font-size:14.5px; line-height:1.5; resize:vertical}
-.tool-opt{display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:14.5px}
+.hint{margin:10px 0 0; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
+.tool-in{display:block; width:100%; min-height:170px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; line-height:1.5; resize:vertical; font-family:var(--px)}
+.tool-opt{display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:15px; font-family:var(--px)}
 .tool-opt input{width:18px; height:18px; accent-color:var(--lav-deep)}
 .tool-out{margin-top:14px; max-height:38vh; overflow:auto; border:1.5px solid var(--rule); border-radius:10px}
-.tool-out table{width:100%; border-collapse:collapse; font-size:13.5px}
+.tool-out table{width:100%; border-collapse:collapse; font-size:12px; font-family:var(--px-s)}
 .tool-out th, .tool-out td{padding:6px 10px; text-align:left; white-space:nowrap; border-bottom:1px solid var(--rule)}
 .tool-out th{position:sticky; top:0; background:color-mix(in srgb, var(--lav) 14%, var(--card)); font-weight:400; color:var(--ink-soft)}
 .tool-out td.wrap-ok{white-space:normal; min-width:160px}
-.tool-notes{margin:10px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-soft)}
-.foot .text-btn{font-size:13.5px}
+.tool-notes{margin:10px 0 0; padding-left:18px; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
+.foot .text-btn{font-size:12px; font-family:var(--px-s)}
 
 @media (prefers-reduced-motion: reduce){
   .note, dialog[open] .sheet{animation:none}
   .mark{transition:none}
 }
+
+/* ===================== 도트 스킨 =====================
+   배경 그림과 어울리게 테두리·그림자·버튼을 도트 느낌으로 맞추는 층이에요.
+   꾸밈을 바꾸고 싶으면 이 블록부터 고치면 돼요. */
+body{font-synthesis:none}
+.wrap, .wrap *, .wrap *::before, .wrap *::after, dialog *, dialog *::before, .landing-links *{border-radius:0 !important}
+.wrap{border-left:3px solid var(--line); border-right:3px solid var(--line); box-shadow:none; background-image:none; background-color:color-mix(in srgb, var(--paper) 96%, transparent)}
+.brand h1{font-size:45px; font-family:var(--px)}
+@container (max-width:520px){ .brand h1{font-size:30px} .page-head h2, .cal-head h2{font-size:30px; font-family:var(--px)} }
+.cal, .panel, .weekcard, .card, .sheet, .obj, .gal-item, .btn, .mark, .icon-btn, .search, .tool-in, .dw-canvas, .gv-img{border-width:3px}
+.cal, .weekcard, .obj, .gal-item{box-shadow:4px 4px 0 var(--lav)}
+.btn, .mark, .icon-btn{box-shadow:inset -3px -3px 0 rgba(21,18,42,.16), inset 3px 3px 0 rgba(255,255,255,.45)}
+.btn.primary{box-shadow:inset -3px -3px 0 rgba(21,18,42,.3), inset 3px 3px 0 rgba(255,255,255,.22)}
+.btn{min-height:42px; padding:6px 16px; line-height:1.3}
+.btn.small{min-height:36px; padding:4px 12px}
+.mark{min-height:42px; padding:6px 14px; line-height:1.3; transition:none}
+.mark:hover{transform:none; background:color-mix(in srgb, var(--lav) 18%, var(--card))}
+.btn:active, .mark:active, .icon-btn:active{transform:translate(2px, 2px); box-shadow:none}
+.icon-btn{width:42px; height:42px}
+.icon-btn svg{width:24px; height:24px}
+.seg button, .fchip{border-width:2px}
+.wave{display:none}
+.brand h1::after{content:""; display:block; width:min(240px, 70%); height:6px; margin:10px 0 12px; background:linear-gradient(90deg, #B49CF0 0 20%, #F3A6C8 20% 40%, #FFD39A 40% 60%, #9FE0C4 60% 80%, #9CC8F5 80%)}
+.dday .dd-next{padding:0 6px; background:var(--gold); color:#2F2545}
+.note{transform:none; animation:none; border:3px solid var(--note-ink); box-shadow:5px 5px 0 rgba(21,18,42,.35)}
+.note::before{top:-10px; width:18px; height:18px; transform:translateX(-50%); background:var(--marker); border:3px solid var(--note-ink)}
+.left{background:color-mix(in srgb, var(--lav) 40%, transparent)}
+.note .paw{width:48px; height:48px; transform:none; opacity:.45}
+.obj, .obj:nth-child(n){--r:0deg; transition:none}
+a.obj:hover{transform:translate(-2px, -2px); box-shadow:6px 6px 0 var(--lav)}
+.obj svg{width:48px; height:48px}
+.num .circle svg, .wday .circle svg{display:none}
+.num .circle, .wday .circle{inset:-2px -4px; border:3px solid var(--marker)}
+.g-chev{width:24px; height:24px; transition:none}
+.tl::before{left:6px; border-left:3px solid var(--rule); opacity:1}
+.tl-item::before{left:-26px; border-width:3px}
+.x{font-family:var(--px); font-size:30px}
+.dw-warn{font-size:15px; font-family:var(--px)}
+.hot::after{border-width:3px}
+dialog::backdrop{backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -540,11 +578,13 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
     <a id="hot-pc" class="hot" href="#/home" aria-label="팬 허브로 들어가기" data-tip="팬 허브 들어가기"></a>
     <a id="hot-tv" class="hot tip-right" target="_blank" rel="noopener" aria-label="유튜브 영상 보기" data-tip="영상 보기" hidden></a>
     <a id="hot-cup" class="hot tip-below tip-right" target="_blank" rel="noopener" aria-label="팬카페로 가기" data-tip="팬카페 가기" hidden></a>
+    <a id="hot-x" class="hot tip-below tip-left" target="_blank" rel="noopener" aria-label="X(트위터)로 가기" data-tip="X 가기" hidden></a>
   </div>
   <nav class="landing-links" aria-label="바로가기">
     <a class="btn primary" href="#/home">팬 허브 들어가기</a>
     <a id="ll-tv" class="btn" target="_blank" rel="noopener" hidden>영상 보기</a>
     <a id="ll-cup" class="btn" target="_blank" rel="noopener" hidden>팬카페</a>
+    <a id="ll-x" class="btn" target="_blank" rel="noopener" hidden>X</a>
   </nav>
 </div>
 
@@ -602,13 +642,9 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
       <div class="cal-head">
         <h2 id="month-title"><small id="cal-year"></small><span id="cal-month"></span></h2>
         <div class="nav">
-          <button id="prev" class="icon-btn" type="button" aria-label="이전 달">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5 C 12 8.5, 9.5 10.5, 8.2 12.1 C 9.8 13.8, 12.2 15.6, 15.2 18.6"/></svg>
-          </button>
+          <button id="prev" class="icon-btn" type="button" aria-label="이전 달"></button>
           <button id="today" class="btn small" type="button">오늘</button>
-          <button id="next" class="icon-btn" type="button" aria-label="다음 달">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 C 12 8.5, 14.5 10.5, 15.8 12.1 C 14.2 13.8, 11.8 15.6, 8.8 18.6"/></svg>
-          </button>
+          <button id="next" class="icon-btn" type="button" aria-label="다음 달"></button>
         </div>
       </div>
       <div id="filters" class="filters" role="group" aria-label="보고 싶은 방송 분류"></div>
@@ -712,8 +748,12 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
 
     <div class="gal-head">
       <h3>갤러리</h3>
-      <span id="gal-sub" class="page-sub" style="margin:0"></span>
+      <div id="gal-sort" class="seg" role="group" aria-label="보는 순서">
+        <button type="button" data-v="new" aria-pressed="true">최신순</button>
+        <button type="button" data-v="top" aria-pressed="false">인기순</button>
+      </div>
     </div>
+    <p id="gal-sub" class="page-sub" role="status" style="margin:-6px 0 12px"></p>
     <div id="gal-admin" class="card" style="margin-bottom:16px" hidden>
       <label for="gal-key" class="hint" style="display:block; margin:0 0 8px">관리 키를 넣으면 그림마다 지우기 버튼이 나타나요. 키는 이 기기에만 저장돼요.</label>
       <div class="dw-post-row">
@@ -732,9 +772,16 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
     <p id="foot-owner">비공식 팬사이트예요. 방송인 본인과 직접적인 관련은 없어요.</p>
     <p>일정은 바뀔 수 있어요. 확실한 공지는 치지직 커뮤니티에서 확인해 주세요.</p>
     <p id="updated"></p>
-    <p><a id="to-landing" class="text-btn" href="#/" hidden>처음 화면으로</a> <button id="tools-open" class="text-btn" type="button" hidden>공지 변환 도구 (관리용)</button></p>
+    <p><a id="to-landing" class="text-btn" href="#/" hidden>처음 화면으로</a> <button id="install-btn" class="text-btn" type="button" hidden>홈 화면에 추가</button> <button id="tools-open" class="text-btn" type="button" hidden>공지 변환 도구 (관리용)</button></p>
   </footer>
 </div>
+
+<dialog id="gal-view" class="wide" aria-label="그림 크게 보기">
+  <div class="sheet">
+    <form method="dialog"><button class="x" type="submit" aria-label="닫기">×</button></form>
+    <div id="gal-view-body" style="padding-top:26px"></div>
+  </div>
+</dialog>
 
 <dialog id="share" class="wide" aria-labelledby="share-title">
   <div class="sheet">
@@ -825,6 +872,33 @@ function kstParts(ms){
   return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), min: t.getUTCHours() * 60 + t.getUTCMinutes() };
 }
 function todayKey(){ const t = kstParts(Date.now()); return keyOf(t.y, t.m, t.d); }
+
+/* ---------- 도트 아이콘 ----------
+   12×12 칸에 #으로 찍은 그림을 그대로 네모 점으로 그린다 */
+const BITS = {
+  calendar: ['..#......#..', '############', '#..........#', '############', '#..........#', '#.##.##.##.#', '#..........#', '#.##.##.##.#', '#..........#', '#.##.##....#', '#..........#', '############'],
+  gamepad:  ['............', '............', '..########..', '.##########.', '###.#####.##', '##...#######', '###.####.###', '############', '###......###', '##........##', '............', '............'],
+  flag:     ['.#..........', '.########...', '.#########..', '.##########.', '.#########..', '.########...', '.#..........', '.#..........', '.#..........', '.#..........', '.#..........', '###.........'],
+  bars:     ['............', '.........##.', '.........##.', '.....##..##.', '.....##..##.', '.....##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '............', '############'],
+  pencil:   ['.........##.', '........####', '.......####.', '......####..', '.....####...', '....####....', '...####.....', '..####......', '.####.......', '.###........', '##..........', '#...........'],
+  moon:     ['....####....', '..####......', '.###........', '.###........', '###.........', '###.........', '###.........', '###........#', '.###......##', '.####....##.', '..########..', '....####....'],
+  sun:      ['.....##.....', '.#...##...#.', '..#......#..', '....####....', '...######...', '##.######.##', '##.######.##', '...######...', '....####....', '..#......#..', '.#...##...#.', '.....##.....'],
+  left:     ['............', '.......##...', '......##....', '.....##.....', '....##......', '...##.......', '...##.......', '....##......', '.....##.....', '......##....', '.......##...', '............'],
+  down:     ['............', '............', '............', '.##......##.', '..##....##..', '...##..##...', '....####....', '.....##.....', '............', '............', '............', '............'],
+  paw:      ['............', '..##....##..', '..##....##..', '##..####..##', '##.######.##', '...######...', '..########..', '.##########.', '.##########.', '..###..###..', '............', '............']
+};
+BITS.right = BITS.left.map(r => [...r].reverse().join(''));
+function pix(rows, cls){
+  let out = '';
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++){
+      if (row[x] !== '#') continue;
+      let w = 1; while (row[x + w] === '#') w++;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="1"/>`; x += w - 1;
+    }
+  });
+  return `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${rows[0].length} ${rows.length}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
+}
 
 /* ---------- formatting ---------- */
 function norm(min){ return ((min % 1440) + 1440) % 1440; }
@@ -1057,9 +1131,9 @@ const $grid = $('#grid'), $note = $('#note'), $panelList = $('#panel-list'), $pa
       $panelBack = $('#panel-back'), $filters = $('#filters'), $status = $('#status'), $dlg = $('#detail');
 
 const CIRCLE = '<svg viewBox="0 0 48 40" preserveAspectRatio="none"><path d="M9 22 C7 12 17 5 27 6 C38 7 44 14 42 22 C40 31 28 35 18 33 C10 31 6 26 8 19 C9 15 13 11 20 9" fill="none" stroke="var(--marker)" stroke-width="2.4" stroke-linecap="round"/></svg>';
-const PAW = '<svg viewBox="0 0 64 64" fill="currentColor"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="13" cy="26" rx="6" ry="8" transform="rotate(-20 13 26)"/><ellipse cx="25" cy="14" rx="6" ry="8" transform="rotate(-6 25 14)"/><ellipse cx="39" cy="14" rx="6" ry="8" transform="rotate(6 39 14)"/><ellipse cx="51" cy="26" rx="6" ry="8" transform="rotate(20 51 26)"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const PAW = pix(BITS.paw);
+const MOON = pix(BITS.moon);
+const SUN = pix(BITS.sun);
 
 /* ---------- render ---------- */
 function setStatus(kind, nodes){
@@ -1293,6 +1367,7 @@ function openDetail(e){
 }
 $dlg.addEventListener('click', ev => { if (ev.target === $dlg) $dlg.close(); });
 
+$('#prev').innerHTML = pix(BITS.left); $('#next').innerHTML = pix(BITS.right);
 $('#prev').addEventListener('click', () => shiftMonth(-1));
 $('#next').addEventListener('click', () => shiftMonth(1));
 $('#today').addEventListener('click', () => {
@@ -1311,18 +1386,17 @@ document.addEventListener('keydown', ev => {
 /* ---------- 책상(홈)과 코너 이동 ----------
    코너를 새로 만들면: ① 아래 SECTIONS에서 ready: true로 바꾸고
    ② <main> 안에 <div data-view="코너id" hidden> 화면을 추가하면 책상에 입구가 자동으로 나타난다. */
-const ico = body => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const SECTIONS = [
   { id: 'schedule', label: '일정', desc: '달력으로 보는 방송 일정', ready: true,
-    icon: ico('<rect x="7" y="10" width="34" height="31" rx="5"/><path d="M7 19h34M16 6v8M32 6v8"/><g fill="currentColor" stroke="none"><circle cx="17" cy="27" r="1.9"/><circle cx="24" cy="27" r="1.9"/><circle cx="31" cy="27" r="1.9"/><circle cx="17" cy="34" r="1.9"/><circle cx="24" cy="34" r="1.9"/></g>') },
+    icon: pix(BITS.calendar) },
   { id: 'games', label: '게임 아카이브', desc: '플레이한 게임 기록', ready: true,
-    icon: ico('<path d="M14 16h20a9 9 0 0 1 9 9v2a7 7 0 0 1-13 3.5H18A7 7 0 0 1 5 27v-2a9 9 0 0 1 9-9z"/><path d="M15 21.5v7M11.5 25h7"/><g fill="currentColor" stroke="none"><circle cx="31" cy="22.5" r="1.9"/><circle cx="35.5" cy="27" r="1.9"/></g>') },
+    icon: pix(BITS.gamepad) },
   { id: 'timeline', label: '연혁', desc: '첫 방송부터의 발자취', ready: true,
-    icon: ico('<rect x="10" y="6" width="28" height="36" rx="3"/><path d="M16 6v36M31 6v10l-3.5-2.8L24 16V6M22 24h10M22 31h7"/>') },
+    icon: pix(BITS.flag) },
   { id: 'stats', label: '방송 통계', desc: '숫자로 보는 방송', ready: true,
-    icon: ico('<path d="M6 41h36"/><rect x="10" y="25" width="7" height="12" rx="1.5"/><rect x="20.5" y="14" width="7" height="23" rx="1.5"/><rect x="31" y="20" width="7" height="17" rx="1.5"/>') },
+    icon: pix(BITS.bars) },
   { id: 'draw', label: '그림판', desc: '그리고, 갤러리에 걸기', ready: true,
-    icon: ico('<path d="M24 6C13 6 5 13.5 5 23.5S12.5 42 22 42c3 0 4.5-2 4.5-4.2 0-1.3-.5-2.3-1.2-3.2-.6-.8-1-1.6-1-2.6 0-2.2 1.8-4 4-4H33c5.5 0 10-4.2 10-9.5C43 11.5 34.5 6 24 6z"/><g fill="currentColor" stroke="none"><circle cx="14.5" cy="22" r="2.4"/><circle cx="20" cy="14.5" r="2.4"/><circle cx="29" cy="14" r="2.4"/><circle cx="35.5" cy="20" r="2.4"/></g>') }
+    icon: pix(BITS.pencil) }
 ];
 const READY = SECTIONS.filter(s => s.ready && document.querySelector(`[data-view="${s.id}"]`));
 
@@ -1421,7 +1495,7 @@ function renderGames(){
     $list.replaceChildren(h('p', { class: 'empty' }, msg));
     return;
   }
-  const CHEV = '<svg class="g-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 9 C 8.5 12, 10.5 14.5, 12.1 15.8 C 13.8 14.2, 15.6 11.8, 18.6 8.8"/></svg>';
+  const CHEV = pix(BITS.down, 'g-chev');
   $list.replaceChildren(...groups.map(g => {
     const first = g.past[0], last = g.past[g.past.length - 1];
     const span = !first ? '' : first.key === last.key ? ymd(first) : `${ymd(first)} – ${ymd(last)}`;
@@ -1712,23 +1786,32 @@ const DW_ERR = {
   too_big: '그림 파일이 너무 커서 걸 수 없어요.',
   bad_image: '이 그림은 걸 수 없어요.'
 };
-const gal = { items: [], more: false, loaded: false, busy: false, error: false, admin: store.get('drawAdmin') || '' };
-const $galList = $('#gal-list'), $dwMsg = $('#dw-msg'), $dwSend = $('#dw-send');
+const readMap = k => { try { const v = JSON.parse(store.get(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+// mine: 이 기기에서 건 그림 { 번호: 지우기용 값 },  liked: 이 기기에서 좋아요를 누른 그림 { 번호: 1 }
+const gal = { items: [], more: false, loaded: false, busy: false, error: false, sort: 'new',
+              admin: store.get('drawAdmin') || '', mine: readMap('drawMine'), liked: readMap('drawLiked') };
+const $galList = $('#gal-list'), $dwMsg = $('#dw-msg'), $dwSend = $('#dw-send'), $galView = $('#gal-view');
 $('#dw-name').value = store.get('drawName') || '';
 if (!DRAW_API){
   $dwSend.disabled = true;
   $dwMsg.textContent = '갤러리가 아직 연결되지 않았어요. 그린 그림은 내 기기에 저장할 수 있어요.';
 }
+const galImg = id => `${DRAW_API}/api/drawings/${id}.png`;
+const galDate = it => { const p = kstParts(Number(it.created) || 0); return `${p.m}월 ${p.d}일`; };
 
 async function galLoad(reset){
   if (!DRAW_API || gal.busy) return;
   gal.busy = true;
   try {
-    const before = !reset && gal.items.length ? `&before=${gal.items[gal.items.length - 1].id}` : '';
-    const res = await fetch(`${DRAW_API}/api/drawings?limit=24${before}`, { cache: 'no-store' });
+    let q = 'limit=24';
+    if (gal.sort === 'top') q += `&sort=top&offset=${reset ? 0 : gal.items.length}`;
+    else if (!reset && gal.items.length) q += `&before=${gal.items[gal.items.length - 1].id}`;
+    const res = await fetch(`${DRAW_API}/api/drawings?${q}`, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    gal.items = (reset ? [] : gal.items).concat(Array.isArray(data.items) ? data.items : []);
+    const got = (Array.isArray(data.items) ? data.items : []).map(it => ({ id: Number(it.id), name: String(it.name || '익명'), created: it.created, likes: Number(it.likes) || 0 }));
+    const have = new Set(reset ? [] : gal.items.map(it => it.id));
+    gal.items = (reset ? [] : gal.items).concat(got.filter(it => !have.has(it.id)));
     gal.more = !!data.more; gal.error = false;
   } catch (e) {
     console.error('[갤러리] 불러오지 못했어요:', e);
@@ -1739,7 +1822,8 @@ async function galLoad(reset){
 }
 function galRender(){
   $('#gal-more').hidden = !gal.more || gal.error;
-  $('#gal-sub').textContent = '';
+  $('#gal-sort').hidden = !DRAW_API || gal.items.length < 2;
+  $('#gal-sub').textContent = gal.admin && gal.items.length ? '관리 모드가 켜져 있어요.' : '';
   if (!DRAW_API){ $galList.replaceChildren(h('p', { class: 'empty' }, '갤러리는 준비 중이에요.')); return; }
   if (gal.error && !gal.items.length){
     $galList.replaceChildren(h('p', { class: 'empty' }, '갤러리를 불러오지 못했어요. ', h('button', { class: 'text-btn', type: 'button', onclick: () => galLoad(true) }, '다시 불러오기')));
@@ -1747,24 +1831,65 @@ function galRender(){
   }
   if (!gal.loaded){ $galList.replaceChildren(h('p', { class: 'empty' }, '갤러리를 불러오는 중이에요.')); return; }
   if (!gal.items.length){ $galList.replaceChildren(h('p', { class: 'empty' }, '아직 걸린 그림이 없어요. 첫 그림을 걸어 보세요.')); return; }
-  if (gal.admin) $('#gal-sub').textContent = '관리 모드가 켜져 있어요.';
-  $galList.replaceChildren(h('div', { class: 'gal' }, gal.items.map(it => {
-    const id = Number(it.id), name = String(it.name || '익명'), p = kstParts(Number(it.created) || 0);
-    return h('figure', { class: 'gal-item' },
-      h('img', { src: `${DRAW_API}/api/drawings/${id}.png`, alt: `${name} 님이 그린 그림`, width: DW_W, height: DW_H, loading: 'lazy' }),
-      h('figcaption', null, h('span', null, name), h('span', null, `${p.m}월 ${p.d}일`)),
-      gal.admin ? h('div', { class: 'gal-admin-btns' },
-        h('button', { type: 'button', onclick: ev => galDelete(id, false, ev.currentTarget) }, '지우기'),
-        h('button', { type: 'button', onclick: ev => galDelete(id, true, ev.currentTarget) }, '이 사람 그림 모두 지우기')) : null);
-  })));
+  $galList.replaceChildren(h('div', { class: 'gal' }, gal.items.map(it => h('figure', { class: 'gal-item' },
+    h('button', { class: 'gal-open', type: 'button', 'aria-label': `${it.name} 님의 그림 크게 보기`, onclick: () => galOpen(it.id) },
+      h('img', { src: galImg(it.id), alt: '', width: DW_W, height: DW_H, loading: 'lazy' })),
+    h('figcaption', null,
+      h('span', null, it.name, gal.mine[it.id] ? h('span', { class: 'gal-mine' }, '내 그림') : null),
+      h('span', null, `${gal.liked[it.id] ? '♥' : '♡'} ${it.likes}`)),
+    gal.admin ? h('div', { class: 'gal-admin-btns' },
+      h('button', { type: 'button', onclick: ev => galAdminDelete(it.id, false, ev.currentTarget) }, '지우기'),
+      h('button', { type: 'button', onclick: ev => galAdminDelete(it.id, true, ev.currentTarget) }, '이 사람 그림 모두 지우기')) : null))));
 }
-async function galDelete(id, all, btn){
-  if (btn.dataset.sure !== '1'){           // 한 번 더 눌러야 지워진다
-    const label = btn.textContent;
-    btn.dataset.sure = '1'; btn.textContent = '한 번 더 누르면 지워져요';
-    setTimeout(() => { btn.dataset.sure = ''; btn.textContent = label; }, 3000);
-    return;
-  }
+// 두 번 눌러야 실행되는 버튼 (실수로 지우는 것 방지). 첫 번째 누름이면 true를 돌려준다
+function armFirst(btn){
+  if (btn.dataset.sure === '1') return false;
+  const label = btn.textContent;
+  btn.dataset.sure = '1'; btn.textContent = '한 번 더 누르면 지워져요';
+  setTimeout(() => { if (btn.isConnected){ btn.dataset.sure = ''; btn.textContent = label; } }, 3000);
+  return true;
+}
+function galOpen(id){
+  const it = gal.items.find(x => x.id === id);
+  if (!it) return;
+  const msg = h('p', { class: 'hint', role: 'status' });
+  const likeBtn = h('button', { class: 'btn small', type: 'button', 'aria-pressed': gal.liked[id] ? 'true' : 'false', onclick: async () => {
+    const on = !gal.liked[id];
+    likeBtn.disabled = true;
+    try {
+      const res = await fetch(`${DRAW_API}/api/drawings/${id}/like`, { method: on ? 'POST' : 'DELETE' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      it.likes = Number((await res.json()).likes) || 0;
+      if (on) gal.liked[id] = 1; else delete gal.liked[id];
+      store.set('drawLiked', JSON.stringify(gal.liked));
+      galRender(); galOpen(id);
+    } catch (e) { msg.textContent = '좋아요를 남기지 못했어요. 잠시 뒤에 다시 해 주세요.'; likeBtn.disabled = false; }
+  } }, `${gal.liked[id] ? '♥' : '♡'} 좋아요 ${it.likes}`);
+  const acts = [likeBtn];
+  if (gal.mine[id]) acts.push(h('button', { class: 'btn small', type: 'button', onclick: async ev => {
+    const btn = ev.currentTarget;
+    if (armFirst(btn)) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${DRAW_API}/api/drawings/${id}`, { method: 'DELETE', headers: { 'X-Delete-Token': String(gal.mine[id]) } });
+      if (res.status === 401){ msg.textContent = '이 그림은 이 기기에서 지울 수 없어요.'; btn.disabled = false; return; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      delete gal.mine[id]; store.set('drawMine', JSON.stringify(gal.mine));
+      $galView.close(); $dwMsg.textContent = '내 그림을 갤러리에서 내렸어요.';
+      await galLoad(true);
+    } catch (e) { msg.textContent = '지우지 못했어요. 잠시 뒤에 다시 해 주세요.'; btn.disabled = false; }
+  } }, '내 그림 지우기'));
+  $('#gal-view-body').replaceChildren(
+    h('img', { class: 'gv-img', src: galImg(id), alt: `${it.name} 님이 그린 그림`, width: DW_W, height: DW_H }),
+    h('p', { class: 'gv-meta' }, h('span', null, it.name), h('span', null, galDate(it))),
+    h('div', { class: 'd-actions', style: 'margin-top:12px' }, acts),
+    gal.mine[id] ? h('p', { class: 'hint' }, '내가 건 그림은 건 기기에서만 지울 수 있어요.') : null,
+    msg);
+  if (!$galView.open){ if (typeof $galView.showModal === 'function') $galView.showModal(); else $galView.setAttribute('open', ''); }
+}
+$galView.addEventListener('click', ev => { if (ev.target === $galView) $galView.close(); });
+async function galAdminDelete(id, all, btn){
+  if (armFirst(btn)) return;
   btn.disabled = true;
   try {
     const res = await fetch(`${DRAW_API}/api/drawings/${id}${all ? '?all=1' : ''}`, { method: 'DELETE', headers: { 'X-Admin-Key': gal.admin } });
@@ -1788,13 +1913,16 @@ $dwSend.addEventListener('click', async () => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok){ $dwMsg.textContent = DW_ERR[data.error] || '걸지 못했어요. 잠시 뒤에 다시 해 주세요.'; return; }
     store.set('drawName', name);
-    $dwMsg.textContent = '갤러리에 걸었어요.';
+    if (data.id && data.token){ gal.mine[data.id] = data.token; store.set('drawMine', JSON.stringify(gal.mine)); }
+    $dwMsg.textContent = data.token ? '갤러리에 걸었어요. 그림을 누르면 내 그림을 지울 수 있어요.' : '갤러리에 걸었어요.';
+    if (gal.sort !== 'new'){ gal.sort = 'new'; $('#gal-sort').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'new' ? 'true' : 'false')); }
     await galLoad(true);
   } catch (e) {
     $dwMsg.textContent = '갤러리에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.';
   } finally { $dwSend.disabled = false; }
 });
 $('#gal-more').addEventListener('click', () => galLoad(false));
+bindSeg('#gal-sort', v => { gal.sort = v; galLoad(true); });
 $('#gal-key-save').addEventListener('click', () => {
   const key = $('#gal-key').value.trim();
   if (!key){ $('#gal-admin-msg').textContent = '관리 키를 적어 주세요.'; return; }
@@ -1819,7 +1947,7 @@ galRender();
    지금 시각(한국 시간)에 맞는 한 장을 골라 그린다. 0번이 자정, 24번이 정오. */
 const SCENE = { w: 320, h: 180, cols: 8, frames: 48, src: 'scene.webp' };
 // 그림 속 누를 수 있는 곳 [x, y, 너비, 높이] (320×180 기준)
-const HOT = { pc: [132, 100, 58, 66], tv: [2, 93, 64, 53], cup: [5, 51, 26, 23], tvScreen: [6, 110, 48, 29] };
+const HOT = { pc: [132, 100, 58, 66], tv: [2, 93, 64, 53], cup: [5, 51, 26, 23], x: [298, 56, 17, 17], tvScreen: [6, 110, 48, 29] };
 const $scene = $('#scene-img'), sceneImg = new Image();
 let sceneFrame = -1;
 function placeHot(el, [x, y, w, hh]){
@@ -1863,8 +1991,11 @@ function renderLanding(){
   }
   const cafe = (CONFIG.LINKS || []).find(l => l && /카페|cafe/i.test(l.label || '') && safeUrl(l.url));
   for (const el of [$('#hot-cup'), $('#ll-cup')]){ el.hidden = !cafe; if (cafe) el.href = safeUrl(cafe.url); }
+  // 오른쪽 위 선반 인형: X(트위터)
+  const x = (CONFIG.LINKS || []).find(l => l && /^x$|트위터|twitter/i.test((l.label || '').trim()) && safeUrl(l.url));
+  for (const el of [$('#hot-x'), $('#ll-x')]){ el.hidden = !x; if (x) el.href = safeUrl(x.url); }
 }
-placeHot($('#hot-pc'), HOT.pc); placeHot($('#hot-tv'), HOT.tv); placeHot($('#hot-cup'), HOT.cup);
+placeHot($('#hot-pc'), HOT.pc); placeHot($('#hot-tv'), HOT.tv); placeHot($('#hot-cup'), HOT.cup); placeHot($('#hot-x'), HOT.x);
 placeHot($('#scene-tv'), HOT.tvScreen); placeHot($('#scene-tvfx'), HOT.tvScreen);
 $('#to-landing').hidden = !landingOk;
 if (landingOk){
@@ -1946,8 +2077,9 @@ $('#ics-save').addEventListener('click', () => {
 const $share = $('#share'), $wkImg = $('#wk-img');
 const wkCanvas = document.createElement('canvas');
 let wkStart = 0, wkBlob = null, wkName = '', wkUrl = '', wkToken = 0;
-const F_HAND = '"Gaegu","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-const F_BODY = '"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const F_HAND = '"Galmuri14","Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif';   // 15·30·45·60·90px
+const F_BODY = F_HAND;
+const F_SMALL = '"Galmuri11","Galmuri14","Apple SD Gothic Neo","Malgun Gothic",sans-serif';  // 12·24·36px
 const PAL = {
   paper: '#F7F4FC', dot: '#DCD2EF', card: '#FFFFFF', ink: '#2F2545', soft: '#6B6184', faint: '#B9B0CF', rule: '#E4DDF2',
   lav: '#9A7FDB', marker: '#E0483E', sat: '#3F7FC4',
@@ -1962,10 +2094,8 @@ function weekDays(start){
     return { p, dow: dowOf(p.y, p.m, p.d), evs: byKey.get(keyOf(p.y, p.m, p.d)) || [] };
   });
 }
-function rrect(ctx, x, y, w, hh, r){
-  ctx.beginPath(); ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r);
-  ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+function rrect(ctx, x, y, w, hh){   // 도트 느낌에 맞춰 모서리는 각지게
+  ctx.beginPath(); ctx.rect(x, y, w, hh);
 }
 function fitText(ctx, text, maxW){
   if (ctx.measureText(text).width <= maxW) return text;
@@ -1986,23 +2116,18 @@ function drawWeek(days, range){
   // 종이 배경과 카드
   ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = PAL.dot;
-  for (let py = 14; py < H; py += 28) for (let px = 14; px < W; px += 28){ ctx.beginPath(); ctx.arc(px, py, 1.6, 0, 7); ctx.fill(); }
+  for (let py = 12; py < H; py += 30) for (let px = 12; px < W; px += 30) ctx.fillRect(px, py, 3, 3);
   const cw = W - M * 2, ch = H - M * 2 - 10;
-  ctx.fillStyle = 'rgba(154,127,219,.42)'; rrect(ctx, M + 8, M + 10, cw, ch, 26); ctx.fill();
+  ctx.fillStyle = PAL.lav; ctx.fillRect(M + 9, M + 9, cw, ch);
   ctx.fillStyle = PAL.card; rrect(ctx, M, M, cw, ch, 26); ctx.fill();
-  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 6; ctx.stroke();
 
   // 제목
   let y = M + 118;
-  ctx.fillStyle = PAL.ink; ctx.font = `700 88px ${F_HAND}`;
+  ctx.fillStyle = PAL.ink; ctx.font = `90px ${F_HAND}`;
   ctx.fillText(fitText(ctx, `${CONFIG.STREAMER ? CONFIG.STREAMER + ' ' : ''}주간 일정`, X1 - X0), X0, y);
-  ctx.save(); ctx.translate(X0 - 4, y + 18); ctx.scale(1.5, 1.5);
-  const g = ctx.createLinearGradient(0, 0, 300, 0);
-  [[0, '#B49CF0'], [.34, '#F3A6C8'], [.56, '#FFD39A'], [.78, '#9FE0C4'], [1, '#9CC8F5']].forEach(([o, col]) => g.addColorStop(o, col));
-  ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.stroke(new Path2D('M3 9 C 22 2, 42 14, 62 8 S 102 3, 122 9 S 162 14, 182 7 S 222 3, 242 9 S 280 13, 297 6'));
-  ctx.restore();
-  ctx.fillStyle = PAL.soft; ctx.font = `400 34px ${F_BODY}`;
+  ['#B49CF0', '#F3A6C8', '#FFD39A', '#9FE0C4', '#9CC8F5'].forEach((col, n) => { ctx.fillStyle = col; ctx.fillRect(X0 + n * 84, y + 24, 84, 9); });
+  ctx.fillStyle = PAL.soft; ctx.font = `30px ${F_BODY}`;
   ctx.fillText(range, X0, y + 86);
   y = M + headH;
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
@@ -2016,15 +2141,15 @@ function drawWeek(days, range){
       ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
       ctx.beginPath(); ctx.moveTo(X0, top); ctx.lineTo(X1, top); ctx.stroke(); ctx.setLineDash([]);
     }
-    ctx.font = `700 56px ${F_HAND}`;
+    ctx.font = `60px ${F_HAND}`;
     ctx.fillStyle = d.dow === 0 ? PAL.marker : d.dow === 6 ? PAL.sat : PAL.ink;
     ctx.fillText(DOW[d.dow], X0, top + 68);
-    ctx.font = `400 28px ${F_BODY}`; ctx.fillStyle = PAL.soft;
-    ctx.fillText(`${d.p.m}/${d.p.d}`, X0 + 66, top + 64);
+    ctx.font = `24px ${F_SMALL}`; ctx.fillStyle = PAL.soft;
+    ctx.fillText(`${d.p.m}/${d.p.d}`, X0 + 74, top + 64);
 
     let ey = top + 22;
     if (!d.evs.length){
-      ctx.font = `400 30px ${F_BODY}`; ctx.fillStyle = PAL.faint;
+      ctx.font = `30px ${F_BODY}`; ctx.fillStyle = PAL.faint;
       ctx.fillText('일정 없음', TX, ey + 40);
     }
     for (const e of d.evs){
@@ -2034,12 +2159,12 @@ function drawWeek(days, range){
       else { rrect(ctx, EX, ey + 4, 8, eh - 10, 4); ctx.fill(); }
 
       if (plainRow(e)){
-        ctx.font = `400 34px ${F_BODY}`; ctx.fillStyle = PAL.soft;
+        ctx.font = `30px ${F_BODY}`; ctx.fillStyle = PAL.soft;
         ctx.fillText(e.cat === 'off' ? (e.tentative ? '휴방 (변동 가능)' : '휴방') : '미정', TX, ey + 41);
       } else {
         let rx = X1;
         const pill = (label, dashed) => {
-          ctx.font = `400 24px ${F_BODY}`;
+          ctx.font = `24px ${F_SMALL}`;
           const pw = ctx.measureText(label).width + 32, px = rx - pw, py = ey + 9;
           rrect(ctx, px, py, pw, 40, 20);
           if (dashed){ ctx.strokeStyle = PAL.soft; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = PAL.soft; }
@@ -2049,12 +2174,12 @@ function drawWeek(days, range){
         };
         if (!e.tbd) pill(e.catLabel, false);
         if (e.tentative) pill('변동 가능', true);
-        ctx.fillStyle = PAL.soft; ctx.font = `400 ${e.start != null ? 30 : 26}px ${F_BODY}`;
+        ctx.fillStyle = PAL.soft; ctx.font = `30px ${F_BODY}`;
         ctx.fillText(e.start != null ? fmtClock(e.start) : '시간 미정', TX, ey + 40);
-        ctx.fillStyle = PAL.ink; ctx.font = `400 36px ${F_BODY}`;
+        ctx.fillStyle = PAL.ink; ctx.font = `36px ${F_SMALL}`;
         ctx.fillText(fitText(ctx, e.title, rx - NX - 6), NX, ey + 41);
         if (e.members.length){
-          ctx.fillStyle = PAL.soft; ctx.font = `400 26px ${F_BODY}`;
+          ctx.fillStyle = PAL.soft; ctx.font = `24px ${F_SMALL}`;
           ctx.fillText(fitText(ctx, `with ${e.members.join(', ')}`, X1 - NX), NX, ey + 80);
         }
       }
@@ -2064,13 +2189,11 @@ function drawWeek(days, range){
   });
 
   // 아래 문구와 발바닥
-  ctx.fillStyle = PAL.soft; ctx.font = `400 24px ${F_BODY}`;
+  ctx.fillStyle = PAL.soft; ctx.font = `24px ${F_SMALL}`;
   ctx.fillText('팬이 만든 비공식 일정표예요. 일정은 바뀔 수 있어요.', X0, y + 58);
-  ctx.save(); ctx.translate(X1 - 60, y + 16); ctx.rotate(.28); ctx.scale(.9, .9); ctx.globalAlpha = .4; ctx.fillStyle = PAL.lav;
-  [[32, 42, 14, 12, 0], [13, 26, 6, 8, -.35], [25, 14, 6, 8, -.1], [39, 14, 6, 8, .1], [51, 26, 6, 8, .35]].forEach(([cx, cy, rx2, ry, rot]) => {
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx2, ry, rot, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.restore();
+  ctx.globalAlpha = .45; ctx.fillStyle = PAL.lav;
+  BITS.paw.forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') ctx.fillRect(X1 - 72 + rx * 6, y + 12 + ry * 6, 6, 6); }));
+  ctx.globalAlpha = 1;
 }
 
 async function renderWeek(){
@@ -2083,7 +2206,7 @@ async function renderWeek(){
   const text = `${CONFIG.STREAMER}주간일정${range}일월화수목금토휴방미정변동가능시간오전오후with없음` +
     days.map(d => d.evs.map(e => e.title + e.catLabel + e.members.join('')).join('')).join('');
   if (document.fonts && document.fonts.load){
-    const want = Promise.all([document.fonts.load('700 56px Gaegu', text), document.fonts.load('400 30px "Gowun Dodum"', text + '팬이만든비공식표예요은바뀔수있어0123456789:/.,()')]);
+    const want = Promise.all([document.fonts.load('30px Galmuri14', text), document.fonts.load('24px Galmuri11', text + '팬이만든비공식표예요은바뀔수있어0123456789:/.,()')]);
     try { await Promise.race([want, new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   }
   if (token !== wkToken) return;
@@ -2320,6 +2443,18 @@ async function load(){
 $('#site-title').textContent = SITE_TITLE;
 if (CONFIG.STREAMER) $('#foot-owner').textContent = `비공식 팬사이트예요. ${CONFIG.STREAMER} 님과 직접적인 관련은 없어요.`;
 renderLinks(); renderDesk(); renderLanding(); route(); paintThemeBtn(); renderAll(); load();
+
+// 홈 화면에 추가: 사이트로 올렸을 때만 켜진다 (내 컴퓨터에서 파일로 열면 꺼져 있어요)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvent = ev; $('#install-btn').hidden = false; });
+window.addEventListener('appinstalled', () => { installEvent = null; $('#install-btn').hidden = true; });
+$('#install-btn').addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  try { await installEvent.userChoice; } catch (e) {}
+  installEvent = null; $('#install-btn').hidden = true;
+});
 
 setInterval(() => {
   const tk = todayKey();
