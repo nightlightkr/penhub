@@ -67,7 +67,11 @@ window.SCHEDULE_CONFIG = {
 
   // 그림판 갤러리 서버 주소 (Cloudflare Worker). 예: "https://fan-draw.아이디.workers.dev"
   // 비워 두면 그림판은 쓸 수 있지만 갤러리에 올리기는 꺼져요. 만드는 법은 'Cloudflare 설정.md'에 있어요.
-  DRAW_API: "https://fandraw.lightnightkr.workers.dev/"
+  DRAW_API: "https://fandraw.lightnightkr.workers.dev/",
+
+  // 지금 방송 중인지 실시간으로 확인해서 "방송 중"을 띄울지 (위 DRAW_API 서버를 통해 확인해요).
+  // false로 하거나 확인이 안 될 때는 일정표 시간 기준으로만 표시해요.
+  SHOW_LIVE: true
 };
 </script>
 
@@ -241,8 +245,24 @@ body.on-landing{background:#15122A; background-image:none}
 @media (max-aspect-ratio: 4/3), (hover: none){
   .landing{--navh:76px}
   .landing-links{display:flex}
+  .scene-live{display:none}
 }
 @media (max-aspect-ratio: 4/3){ .landing{--navh:0px} }
+
+/* 방송 중 표시 */
+.live-badge{
+  display:inline-flex; align-items:center; gap:8px; margin:10px 0 0; padding:5px 12px 3px;
+  background:#D9362B; border:2px solid #1A1426; color:#fff; text-decoration:none; font-size:15px; line-height:1.2; font-family:var(--px);
+  box-shadow:3px 3px 0 rgba(26,20,38,.35)}
+.live-badge[hidden]{display:none}
+.live-badge:hover, .live-badge:focus-visible{background:#B92A21; color:#fff}
+.live-dot{width:9px; height:9px; margin-bottom:2px; background:#fff; flex:none; animation:liveblink 1.4s steps(1) infinite}
+@keyframes liveblink{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){ .live-dot{animation:none} }
+.scene-live{position:absolute; left:50%; top:4%; transform:translateX(-50%); margin:0; white-space:nowrap; z-index:2}
+.landing-links .btn.live{background:#D9362B; border-color:#D9362B; color:#fff}
+.note-live{display:inline-flex; align-items:center; gap:8px; color:var(--marker)}
+.note-live .live-dot{background:var(--marker); width:12px; height:12px}
 
 /* 코너 공통 */
 :root{--bar:#7A5FCB}
@@ -579,8 +599,10 @@ dialog::backdrop{backdrop-filter:none}
     <a id="hot-tv" class="hot tip-right" target="_blank" rel="noopener" aria-label="유튜브 영상 보기" data-tip="영상 보기" hidden></a>
     <a id="hot-cup" class="hot tip-below tip-right" target="_blank" rel="noopener" aria-label="팬카페로 가기" data-tip="팬카페 가기" hidden></a>
     <a id="hot-x" class="hot tip-below tip-left" target="_blank" rel="noopener" aria-label="X(트위터)로 가기" data-tip="X 가기" hidden></a>
+    <a id="scene-live" class="live-badge scene-live" target="_blank" rel="noopener" hidden><span class="live-dot" aria-hidden="true"></span>지금 방송 중! 보러 가기</a>
   </div>
   <nav class="landing-links" aria-label="바로가기">
+    <a id="ll-live" class="btn live" target="_blank" rel="noopener" hidden>방송 중! 보러 가기</a>
     <a class="btn primary" href="#/home">팬 허브 들어가기</a>
     <a id="ll-tv" class="btn" target="_blank" rel="noopener" hidden>영상 보기</a>
     <a id="ll-cup" class="btn" target="_blank" rel="noopener" hidden>팬카페</a>
@@ -606,6 +628,7 @@ dialog::backdrop{backdrop-filter:none}
       </svg>
       <p class="sub">팬이 만든 비공식 팬 페이지예요</p>
       <p id="dday" class="dday" hidden></p>
+      <a id="live-badge" class="live-badge" target="_blank" rel="noopener" hidden><span class="live-dot" aria-hidden="true"></span><span id="live-badge-text">지금 방송 중</span></a>
     </div>
     <div class="top-actions">
       <nav id="links" class="top-actions" aria-label="방송 채널 바로가기"></nav>
@@ -831,7 +854,7 @@ dialog::backdrop{backdrop-filter:none}
 
 const CONFIG = Object.assign({
   SHEET_CSV_URL: '', STREAMER: '', LINKS: [], DEFAULT_LIVE_HOURS: 3, REFRESH_MINUTES: 10,
-  DEBUT_DATE: '', ANNIVERSARIES: [], SHOW_TOOLS: true, SITE_TITLE: '', SHOW_COMING_SOON: true, SHEET_TABS: {}, SHOW_LANDING: true, TV_VIDEO: '', DRAW_API: '', CAT_EVERY_MIN: 20
+  DEBUT_DATE: '', ANNIVERSARIES: [], SHOW_TOOLS: true, SITE_TITLE: '', SHOW_COMING_SOON: true, SHEET_TABS: {}, SHOW_LANDING: true, TV_VIDEO: '', DRAW_API: '', CAT_EVERY_MIN: 20, SHOW_LIVE: true
 }, window.SCHEDULE_CONFIG || {});
 const SITE_TITLE = String(CONFIG.SITE_TITLE || '').trim() || (CONFIG.STREAMER ? `${CONFIG.STREAMER} 팬 페이지` : '팬 페이지');
 const CHANNEL = ((CONFIG.LINKS || []).find(l => l && l.url) || {}).url || '#';
@@ -1113,6 +1136,10 @@ function sampleEvents(){
 const t0 = kstParts(Date.now());
 const state = { y: t0.y, m: t0.m, selected: null };
 let events = [], byKey = new Map(), mode = 'loading', lastLoad = 0, loading = false, lastToday = todayKey();
+// 실제 방송 상태. state: 'unknown'(확인 안 됨) | 'on' | 'off'
+const LIVE_ON = CONFIG.SHOW_LIVE !== false && !!String(CONFIG.DRAW_API || '').trim();
+const live = { state: 'unknown', title: '', category: '', viewers: null, openMs: null, closeMs: null, okAt: 0, triedAt: 0, busy: false };
+const liveState = () => (LIVE_ON && Date.now() - live.okAt < 5 * 6e4 ? live.state : 'unknown');
 let hidden = new Set();
 try { hidden = new Set(JSON.parse(store.get('hidden') || '[]')); } catch (e) {}
 const visible = e => !hidden.has(e.cat);
@@ -1243,29 +1270,50 @@ function renderPanel(){
 function renderNote(){
   const now = Date.now(), today = todayKey();
   const kids = [];
-  if (mode === 'loading'){
+  const ls = liveState();
+  // 일정표에서 지금 시간대에 걸친 방송 (없을 수도 있다)
+  const cur = events.find(e => e.cat !== 'off' && e.start != null && e.startMs <= now && e.endMs > now) || null;
+  if (ls === 'on'){
+    // 실제로 방송이 켜져 있을 때: 일정표에 없어도(깜짝 방송) 보여 준다
+    const title = live.title || (cur ? cur.title : '');
+    kids.push(
+      h('p', { class: 'note-label' }, '지금은'),
+      h('p', { class: 'when-day note-live' }, h('span', { class: 'live-dot', 'aria-hidden': 'true' }), '방송 중!'),
+      live.openMs ? h('p', { class: 'when-time' }, `${fmtClock(kstParts(live.openMs).min)}부터`) : (cur ? h('p', { class: 'when-time' }, fmtRange(cur)) : null),
+      h('p', { class: 'left' }, live.viewers != null ? `${live.viewers.toLocaleString('ko-KR')}명이 보는 중` : '치지직에서 만나요'),
+      h('p', { class: 'note-title' },
+        cur ? h('span', { class: `tag c-${cur.cat}` }, cur.catLabel) : (live.category ? h('span', { class: 'tag c-etc' }, live.category) : null),
+        title || '방송이 켜졌어요'),
+      cur && cur.members.length ? h('p', { class: 'note-with' }, `with ${cur.members.join(', ')}`) : null,
+      h('a', { class: 'btn primary', href: (cur && cur.link) || CHANNEL, target: '_blank', rel: 'noopener' }, '치지직에서 보기')
+    );
+  } else if (mode === 'loading'){
     kids.push(h('p', { class: 'note-label' }, '다음 방송'), h('p', { class: 'when-day' }, '불러오는 중'));
   } else {
-    const next = events.find(e => e.cat !== 'off' && e.start != null && e.endMs > now);
+    // 방송이 꺼져 있는 게 확인됐고, 예정 시간 이후에 방송이 한 번 끝났다면 그 일정은 끝난 것으로 본다
+    const ended = ls === 'off' && cur && live.closeMs != null && live.closeMs > cur.startMs - 30 * 6e4;
+    const next = events.find(e => e.cat !== 'off' && e.start != null && e.endMs > now && !(ended && e === cur));
     const offToday = (byKey.get(today) || []).some(e => e.cat === 'off');
     if (next){
-      const live = next.startMs <= now;
+      const inTime = next.startMs <= now;       // 일정표로는 방송 시간
+      const late = inTime && ls === 'off';      // 그런데 실제로는 아직 안 켜짐
       kids.push(
-        h('p', { class: 'note-label' }, live ? '지금은' : '다음 방송'),
-        h('p', { class: 'when-day' }, live ? '방송 시간!' : relDay(next)),
-        h('p', { class: 'when-time' }, live ? fmtRange(next) : fmtClock(next.start)),
-        h('p', { class: 'left' }, live ? '치지직에서 만나요' : fmtLeft(next.startMs - now)),
+        h('p', { class: 'note-label' }, late ? '예정 시간이에요' : inTime ? '지금은' : '다음 방송'),
+        h('p', { class: 'when-day' }, late ? (now - next.startMs < 60 * 6e4 ? '곧 시작!' : '아직 꺼져 있어요') : inTime ? '방송 시간!' : relDay(next)),
+        h('p', { class: 'when-time' }, late ? `${fmtClock(next.start)} 예정` : inTime ? fmtRange(next) : fmtClock(next.start)),
+        h('p', { class: 'left' }, late ? '켜지면 바로 알려 줄게요' : inTime ? '치지직에서 만나요' : fmtLeft(next.startMs - now)),
         h('p', { class: 'note-title' }, h('span', { class: `tag c-${next.cat}` }, next.catLabel), next.title,
           next.tentative ? h('span', { class: 'tent-tag' }, '변동 가능') : null),
         next.members.length ? h('p', { class: 'note-with' }, `with ${next.members.join(', ')}`) : null,
         h('a', { class: 'btn primary', href: next.link || CHANNEL, target: '_blank', rel: 'noopener' }, '치지직에서 보기')
       );
-      if (offToday && next.key !== today) kids.push(h('p', { class: 'note-off' }, '오늘은 휴방이에요.'));
+      if (ended && cur.key === today) kids.push(h('p', { class: 'note-off' }, '오늘 방송은 끝났어요.'));
+      else if (offToday && next.key !== today) kids.push(h('p', { class: 'note-off' }, '오늘은 휴방이에요.'));
     } else {
       kids.push(
         h('p', { class: 'note-label' }, '다음 방송'),
         h('p', { class: 'when-day' }, '아직 미정'),
-        h('p', { class: 'note-off' }, mode === 'error' ? '일정을 불러오지 못했어요.' : '새 일정이 올라오면 여기에 보여요.')
+        h('p', { class: 'note-off' }, ended && cur.key === today ? '오늘 방송은 끝났어요.' : mode === 'error' ? '일정을 불러오지 못했어요.' : '새 일정이 올라오면 여기에 보여요.')
       );
       if (offToday) kids.push(h('p', { class: 'note-off' }, '오늘은 휴방이에요.'));
     }
@@ -2439,10 +2487,52 @@ async function load(){
   }
 }
 
+/* ---------- 방송 중 표시 ----------
+   DRAW_API 서버(Cloudflare Worker)의 /api/live 에 물어본다. 서버가 치지직을 대신 확인해 준다.
+   확인이 안 되면(state: 'unknown') 아무것도 바꾸지 않고 일정표 시간 기준 표시를 그대로 쓴다. */
+function renderLive(){
+  const on = liveState() === 'on';
+  for (const el of [$('#live-badge'), $('#scene-live'), $('#ll-live')]){ el.hidden = !on; el.href = CHANNEL; }
+  if (on) $('#live-badge-text').textContent = live.title ? `지금 방송 중 · ${live.title.length > 22 ? live.title.slice(0, 21) + '…' : live.title}` : '지금 방송 중';
+  renderNote();
+}
+async function pollLive(){
+  if (!LIVE_ON || live.busy) return;
+  live.busy = true; live.triedAt = Date.now();
+  try {
+    const res = await fetch(`${DRAW_API}/api/live`, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {});
+    const d = res.ok ? await res.json() : null;
+    if (!d || d.ok !== true || typeof d.live !== 'boolean') throw new Error('live');
+    const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+    Object.assign(live, {
+      state: d.live ? 'on' : 'off', okAt: Date.now(),
+      title: typeof d.title === 'string' ? d.title.slice(0, 120) : '',
+      category: typeof d.category === 'string' ? d.category.slice(0, 40) : '',
+      viewers: num(d.viewers), openMs: num(d.openDate), closeMs: num(d.closeDate)
+    });
+  } catch (e) { /* 실패하면 마지막으로 확인한 상태를 5분까지만 믿는다 (liveState) */ }
+  live.busy = false;
+  renderLive();
+}
+// 방송 중이거나 일정 시간이 가까우면 1분마다, 아니면 3분마다 확인한다. 화면을 안 보고 있으면 쉰다.
+let liveTimer = 0;
+function liveDelay(){
+  const now = Date.now();
+  const near = events.some(e => e.cat !== 'off' && e.start != null && e.startMs - 30 * 6e4 < now && e.endMs + 30 * 6e4 > now);
+  return liveState() === 'on' || near ? 6e4 : 18e4;
+}
+function liveLoop(){
+  clearTimeout(liveTimer);
+  if (!LIVE_ON || document.visibilityState !== 'visible') return;
+  const wait = live.triedAt ? live.triedAt + liveDelay() - Date.now() : 0;
+  if (wait > 0){ liveTimer = setTimeout(liveLoop, wait); return; }
+  pollLive().then(() => { liveTimer = setTimeout(liveLoop, liveDelay()); });
+}
+
 /* ---------- start ---------- */
 $('#site-title').textContent = SITE_TITLE;
 if (CONFIG.STREAMER) $('#foot-owner').textContent = `비공식 팬사이트예요. ${CONFIG.STREAMER} 님과 직접적인 관련은 없어요.`;
-renderLinks(); renderDesk(); renderLanding(); route(); paintThemeBtn(); renderAll(); load();
+renderLinks(); renderDesk(); renderLanding(); route(); paintThemeBtn(); renderAll(); load(); liveLoop();
 
 // 홈 화면에 추가: 사이트로 올렸을 때만 켜진다 (내 컴퓨터에서 파일로 열면 꺼져 있어요)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2458,11 +2548,13 @@ $('#install-btn').addEventListener('click', async () => {
 
 setInterval(() => {
   const tk = todayKey();
-  if (tk !== lastToday){ lastToday = tk; renderAll(); } else renderNote();
+  if (tk !== lastToday){ lastToday = tk; renderAll(); }
+  renderLive();
 }, 30e3);
 const refreshMs = Math.max(1, +CONFIG.REFRESH_MINUTES || 10) * 6e4;
 setInterval(() => { if (document.visibilityState === 'visible' && CONFIG.SHEET_CSV_URL) load(); }, refreshMs);
 document.addEventListener('visibilitychange', () => {
+  liveLoop();
   if (document.visibilityState === 'visible' && CONFIG.SHEET_CSV_URL && Date.now() - lastLoad > 5 * 6e4) load();
 });
 })();
