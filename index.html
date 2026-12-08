@@ -50,7 +50,7 @@ window.SCHEDULE_CONFIG = {
 
   // 구글 시트 안의 다른 탭 이름. 탭을 이 이름으로 만들면 해당 코너에 내용이 나타나요.
   // (공유 링크 방식일 때만 읽을 수 있어요. '웹에 게시' 주소로는 첫 번째 탭만 읽혀요.)
-  SHEET_TABS: { songs: "노래책", timeline: "연혁", quiz: "퀴즈", settings: "설정" },
+  SHEET_TABS: { timeline: "연혁", settings: "설정" },
 
   // 첫 방송 날짜. '첫 방송부터 N일째'와 다음 기념일 D-day에 쓰여요. 비우면 숨겨져요.
   DEBUT_DATE: "2025-10-18",
@@ -284,17 +284,8 @@ body.on-landing{background:#15122A; background-image:none}
 .game[open] .g-chev{transform:rotate(180deg)}
 .g-list{padding:2px 12px 8px; border-top:1px dashed var(--rule)}
 
-/* 노래책 */
+/* 글자 입력 칸 (닉네임, 관리 키) */
 .search{flex:1 1 220px; min-width:0; min-height:44px; padding:6px 14px; border:2px solid var(--line); border-radius:var(--wobble); background:var(--card); color:var(--ink); font:inherit; font-size:15.5px}
-.songs-tools{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:16px}
-.songs-tools .filters{margin:0}
-.songs{padding:6px 14px}
-.song{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:11px 4px; border-bottom:1px dashed var(--rule)}
-.song:last-child{border-bottom:0}
-.song-title{font-size:16.5px}
-.song-artist{margin-left:8px; font-size:14px; color:var(--ink-soft)}
-.song-meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:3px; font-size:13px; color:var(--ink-soft)}
-.song-meta .tag{--c:var(--lav)}
 
 /* 연혁 */
 .tl{position:relative; max-width:760px; padding-left:26px}
@@ -310,21 +301,8 @@ body.on-landing{background:#15122A; background-image:none}
 .tl-desc{margin:2px 0 0; font-size:15px; white-space:pre-line}
 .tl-item a{font-size:14px; color:var(--lav-deep)}
 
-/* 팬 퀴즈 */
-.quiz{max-width:640px; padding:22px 20px 20px}
-.quiz-step{font-size:14px; color:var(--ink-soft)}
-.quiz-q{margin:6px 0 16px; font-family:var(--hand); font-weight:700; font-size:28px; line-height:1.25}
-.qopts{display:grid; gap:10px}
-.qopt{min-height:48px; padding:8px 14px; border:2px solid var(--line); border-radius:var(--wobble); background:var(--card); color:var(--ink); font-size:16px; text-align:left; cursor:pointer}
-.qopt:disabled{cursor:default; opacity:.6}
-.qopt.ok{opacity:1; border-color:var(--c-collab); background:color-mix(in srgb, var(--c-collab) 16%, var(--card))}
-.qopt.no{opacity:1; border-color:var(--marker); background:color-mix(in srgb, var(--marker) 10%, var(--card))}
-.quiz-fb{margin:14px 0 0; font-size:15.5px; white-space:pre-line}
-.quiz-score{margin:4px 0 6px; font-size:44px; line-height:1.15}
-.quiz-score small{font-size:18px; color:var(--ink-soft)}
-
 /* 그림판과 갤러리 */
-.pick-msg{min-height:1.4em; margin:0 0 14px; font-family:var(--hand); font-size:25px; line-height:1.3}
+
 .dw{display:grid; gap:18px; grid-template-columns:minmax(0,1fr)}
 @container (min-width:760px){ .dw{grid-template-columns:minmax(0,1fr) 250px; align-items:start} }
 .dw-canvas{display:block; width:100%; height:auto; aspect-ratio:4 / 3; border:3px solid var(--line); background:#fff; image-rendering:pixelated; touch-action:none; cursor:crosshair}
@@ -676,25 +654,6 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
     <div id="stats-body"></div>
   </div>
 
-  <div id="view-songs" data-view="songs" hidden>
-    <div class="page-head">
-      <div>
-        <h2>노래책</h2>
-        <p id="songs-sub" class="page-sub"></p>
-      </div>
-      <div class="d-actions" style="margin:0">
-        <a id="songs-official" class="btn small" target="_blank" rel="noopener" hidden>공식 노래책 열기</a>
-        <button id="songs-random" class="btn small" type="button">아무 노래나 뽑기</button>
-      </div>
-    </div>
-    <div id="songs-tools" class="songs-tools">
-      <input id="songs-q" class="search" type="search" placeholder="제목이나 가수로 찾기" aria-label="노래 찾기">
-      <div id="songs-tags" class="filters" role="group" aria-label="태그로 고르기"></div>
-    </div>
-    <p id="songs-pick" class="pick-msg" role="status" hidden></p>
-    <div id="songs-list"></div>
-  </div>
-
   <div id="view-timeline" data-view="timeline" hidden>
     <div class="page-head">
       <div>
@@ -707,16 +666,6 @@ dialog.wider{max-width:min(760px, calc(100vw - 32px))}
       </div>
     </div>
     <div id="tl-list"></div>
-  </div>
-
-  <div id="view-quiz" data-view="quiz" hidden>
-    <div class="page-head">
-      <div>
-        <h2>팬 퀴즈</h2>
-        <p id="quiz-sub" class="page-sub"></p>
-      </div>
-    </div>
-    <div id="quiz-body"></div>
   </div>
 
   <div id="view-draw" data-view="draw" hidden>
@@ -1291,10 +1240,7 @@ function renderDday(){
   el.replaceChildren(...kids);
 }
 
-function renderAll(){ renderFilters(); renderCalendar(); renderPanel(); renderNote(); renderFoot(); renderDday(); renderHomeWeek(); renderGames(); renderStats(); renderTimeline();
-  if (!extras.songs.length) renderSongs();
-  if (!quiz.list.length) quizReset();   // 풀고 있는 퀴즈는 건드리지 않는다
-}
+function renderAll(){ renderFilters(); renderCalendar(); renderPanel(); renderNote(); renderFoot(); renderDday(); renderHomeWeek(); renderGames(); renderStats(); renderTimeline(); }
 
 /* ---------- interactions ---------- */
 function selectDay(key, scroll){
@@ -1369,27 +1315,18 @@ const SECTIONS = [
     icon: ico('<rect x="7" y="10" width="34" height="31" rx="5"/><path d="M7 19h34M16 6v8M32 6v8"/><g fill="currentColor" stroke="none"><circle cx="17" cy="27" r="1.9"/><circle cx="24" cy="27" r="1.9"/><circle cx="31" cy="27" r="1.9"/><circle cx="17" cy="34" r="1.9"/><circle cx="24" cy="34" r="1.9"/></g>') },
   { id: 'games', label: '게임 아카이브', desc: '플레이한 게임 기록', ready: true,
     icon: ico('<path d="M14 16h20a9 9 0 0 1 9 9v2a7 7 0 0 1-13 3.5H18A7 7 0 0 1 5 27v-2a9 9 0 0 1 9-9z"/><path d="M15 21.5v7M11.5 25h7"/><g fill="currentColor" stroke="none"><circle cx="31" cy="22.5" r="1.9"/><circle cx="35.5" cy="27" r="1.9"/></g>') },
-  { id: 'songs', label: '노래책', desc: '부른 노래 찾아보기', ready: true,
-    icon: ico('<rect x="5" y="11" width="38" height="26" rx="4"/><circle cx="17" cy="22.5" r="4"/><circle cx="31" cy="22.5" r="4"/><path d="M21 22.5h6M13.5 37l3-6h15l3 6"/>') },
   { id: 'timeline', label: '연혁', desc: '첫 방송부터의 발자취', ready: true,
     icon: ico('<rect x="10" y="6" width="28" height="36" rx="3"/><path d="M16 6v36M31 6v10l-3.5-2.8L24 16V6M22 24h10M22 31h7"/>') },
   { id: 'stats', label: '방송 통계', desc: '숫자로 보는 방송', ready: true,
     icon: ico('<path d="M6 41h36"/><rect x="10" y="25" width="7" height="12" rx="1.5"/><rect x="20.5" y="14" width="7" height="23" rx="1.5"/><rect x="31" y="20" width="7" height="17" rx="1.5"/>') },
-  { id: 'quiz', label: '팬 퀴즈', desc: '방송 문제 풀기', ready: true,
-    icon: ico('<path d="M8 12a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H22l-8 7v-7h-1a5 5 0 0 1-5-5z"/><path d="M20 15.5a4.2 4.2 0 1 1 6.2 3.7c-1.4.8-2.2 1.6-2.2 3.3"/><circle cx="24" cy="26.5" r="1.4" fill="currentColor" stroke="none"/>') },
   { id: 'draw', label: '그림판', desc: '그리고, 갤러리에 걸기', ready: true,
     icon: ico('<path d="M24 6C13 6 5 13.5 5 23.5S12.5 42 22 42c3 0 4.5-2 4.5-4.2 0-1.3-.5-2.3-1.2-3.2-.6-.8-1-1.6-1-2.6 0-2.2 1.8-4 4-4H33c5.5 0 10-4.2 10-9.5C43 11.5 34.5 6 24 6z"/><g fill="currentColor" stroke="none"><circle cx="14.5" cy="22" r="2.4"/><circle cx="20" cy="14.5" r="2.4"/><circle cx="29" cy="14" r="2.4"/><circle cx="35.5" cy="20" r="2.4"/></g>') }
 ];
 const READY = SECTIONS.filter(s => s.ready && document.querySelector(`[data-view="${s.id}"]`));
 
 function renderDesk(){
-  const book = (CONFIG.LINKS || []).find(l => l && /노래책/.test(l.label || '') && safeUrl(l.url));
-  const tiles = READY.map(s => {
-    // 시트에 노래 목록이 없는 동안에는 노래책 입구가 공식 노래책(노션)으로 바로 열린다
-    const out = s.id === 'songs' && book && !extras.songs.some(x => x.title);
-    return h('a', out ? { class: 'obj', href: safeUrl(book.url), target: '_blank', rel: 'noopener' } : { class: 'obj', href: `#/${s.id}` },
-      h('span', { html: s.icon, style: 'display:contents' }), h('b', null, s.label), h('span', null, out ? '노션에서 열려요' : s.desc));
-  });
+  const tiles = READY.map(s => h('a', { class: 'obj', href: `#/${s.id}` },
+    h('span', { html: s.icon, style: 'display:contents' }), h('b', null, s.label), h('span', null, s.desc)));
   if (CONFIG.SHOW_COMING_SOON){
     for (const s of SECTIONS.filter(x => !READY.includes(x))){
       tiles.push(h('div', { class: 'obj soon' },
@@ -1574,19 +1511,16 @@ function renderStats(){
 }
 bindSeg('#stats-range', v => { statsRange = v; renderStats(); });
 
-function shuffle(arr){ for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 
-/* ---------- 시트의 다른 탭 읽기 (노래책·연혁·퀴즈) ---------- */
-const TABS = Object.assign({ songs: '노래책', timeline: '연혁', quiz: '퀴즈', settings: '설정' }, CONFIG.SHEET_TABS || {});
+
+/* ---------- 시트의 다른 탭 읽기 (연혁·설정) ---------- */
+const TABS = Object.assign({ timeline: '연혁', settings: '설정' }, CONFIG.SHEET_TABS || {});
 const TAB_KEYS = {
-  songs: { title: ['제목', '노래', '곡', '곡명', '노래제목', 'title', 'song'], artist: ['가수', '아티스트', '원곡', '원곡자', 'artist', 'singer'],
-           tag: ['태그', '장르', '분류', 'tag', 'genre'], memo: ['메모', '비고', 'memo', 'note'], link: ['링크', '주소', 'link', 'url'], date: ['날짜', '부른날', '부른날짜', 'date'] },
   timeline: { date: ['날짜', '일자', 'date'], title: ['제목', '내용', '사건', 'title'], desc: ['설명', '메모', '비고', 'desc', 'memo', 'note'], link: ['링크', '주소', 'link', 'url'] },
-  settings: { key: ['항목', '이름', '키', 'key'], value: ['값', '주소', '링크', 'value'] },
-  quiz: { q: ['문제', '질문', 'question'], answer: ['정답', 'answer'], w1: ['오답1', '보기1', 'wrong1'], w2: ['오답2', '보기2', 'wrong2'], w3: ['오답3', '보기3', 'wrong3'], explain: ['해설', '설명', 'explain'] }
+  settings: { key: ['항목', '이름', '키', 'key'], value: ['값', '주소', '링크', 'value'] }
 };
-const TAB_NEED = { songs: ['title'], timeline: ['date', 'title'], quiz: ['q', 'answer'], settings: ['key', 'value'] };
-const extras = { songs: [], timeline: [], quiz: [], settings: [] };
+const TAB_NEED = { timeline: ['date', 'title'], settings: ['key', 'value'] };
+const extras = { timeline: [], settings: [] };
 let scheduleText = '';
 
 function tabUrl(name){
@@ -1609,9 +1543,9 @@ function tableToObjs(rows, key){
 function setExtras(next){
   for (const key of Object.keys(extras)){
     const list = next[key] || [];
-    if (JSON.stringify(list) === JSON.stringify(extras[key])) continue;   // 안 바뀐 코너는 그대로 둔다 (풀던 퀴즈가 끊기지 않게)
+    if (JSON.stringify(list) === JSON.stringify(extras[key])) continue;   // 안 바뀐 것은 그대로 둔다
     extras[key] = list;
-    if (key === 'songs'){ renderSongs(); renderDesk(); } else if (key === 'timeline') renderTimeline(); else if (key === 'quiz') quizReset(); else renderLanding();
+    if (key === 'timeline') renderTimeline(); else renderLanding();
   }
 }
 async function loadExtras(){
@@ -1631,78 +1565,8 @@ async function loadExtras(){
   }));
   setExtras(next);
 }
-function sampleExtras(){
-  const note = "예시 문제예요. 시트의 '퀴즈' 탭에 문제를 적으면 바뀌어요.";
-  return {
-    songs: [['예시 노래 A', '예시 가수 1', '발라드'], ['예시 노래 B', '예시 가수 2', '애니'], ['예시 노래 C', '예시 가수 1', '발라드'],
-            ['예시 노래 D', '예시 가수 3', 'J-POP'], ['예시 노래 E', '예시 가수 4', '애니'], ['예시 노래 F', '예시 가수 2', '댄스']]
-      .map(([title, artist, tag]) => ({ title, artist, tag, memo: '', link: '', date: '' })),
-    timeline: [],
-    quiz: [
-      { q: '방송 일정을 달력으로 볼 수 있는 코너는?', answer: '일정', w1: '노래책', w2: '연혁', w3: '놀거리', explain: note },
-      { q: '놀거리 코너에 없는 것은?', answer: '날씨 예보', w1: '짝 맞추기', w2: '룰렛', w3: '낙서장', explain: note },
-      { q: '이 페이지는 누가 만들었을까요?', answer: '팬', w1: '', w2: '', w3: '', explain: '보기를 적지 않은 문제는 이렇게 정답을 직접 확인하는 방식이 돼요.' }
-    ]
-  };
+function sampleExtras(){ return { timeline: [], settings: [] };
 }
-
-/* ---------- 노래책 ---------- */
-let songTag = '';
-const songTags = s => s.tag.split(/[,#\/]/).map(x => x.trim()).filter(Boolean);
-function songsShown(){
-  const q = $('#songs-q').value.trim().toLowerCase();
-  return extras.songs.filter(s => s.title && (!songTag || songTags(s).includes(songTag))
-    && (!q || `${s.title} ${s.artist} ${s.tag} ${s.memo}`.toLowerCase().includes(q)))
-    .sort((a, b) => a.title.localeCompare(b.title, 'ko'));
-}
-function renderSongs(){
-  const all = extras.songs.filter(s => s.title), $list = $('#songs-list');
-  const official = (CONFIG.LINKS || []).find(l => l && /노래책/.test(l.label || '') && safeUrl(l.url));
-  $('#songs-official').hidden = !official;
-  if (official) $('#songs-official').href = safeUrl(official.url);
-  $('#songs-tools').hidden = $('#songs-random').hidden = !all.length;
-  if (!all.length){
-    $('#songs-sub').textContent = ''; $('#songs-pick').hidden = true;
-    if (official){
-      $('#songs-official').hidden = true;
-      $list.replaceChildren(h('div', { class: 'card', style: 'max-width:560px' },
-        h('h3', null, '노래책은 노션에 있어요'),
-        h('p', { style: 'margin:0 0 16px; font-size:15px; color:var(--ink-soft)' }, '부를 수 있는 노래 목록이 노션 페이지에 정리돼 있어요.'),
-        h('a', { class: 'btn primary', href: safeUrl(official.url), target: '_blank', rel: 'noopener' }, '노래책 열기')));
-      return;
-    }
-    $list.replaceChildren(h('p', { class: 'empty' }, mode === 'loading' ? '노래 목록을 불러오는 중이에요.'
-      : `아직 노래 목록이 없어요. 구글 시트에 '${TABS.songs}' 탭을 만들고 첫 줄에 제목, 가수, 태그, 링크를 적은 뒤 노래를 채우면 여기에 나타나요.`));
-    return;
-  }
-  const tags = [...new Set(all.flatMap(songTags))].sort((a, b) => a.localeCompare(b, 'ko'));
-  if (songTag && !tags.includes(songTag)) songTag = '';
-  $('#songs-tags').replaceChildren(...(tags.length ? [''].concat(tags) : []).map(t => h('button', {
-    type: 'button', class: 'fchip', style: '--c:var(--lav)', 'aria-pressed': songTag === t ? 'true' : 'false',
-    onclick: () => { songTag = t; renderSongs(); }
-  }, t || '전체')));
-  const shown = songsShown();
-  $('#songs-sub').textContent = shown.length === all.length ? `노래 ${all.length}곡이 적혀 있어요.` : `${all.length}곡 중 ${shown.length}곡을 찾았어요.`;
-  if (!shown.length){ $list.replaceChildren(h('p', { class: 'empty' }, '찾는 노래가 없어요. 다른 말로 찾아보세요.')); return; }
-  $list.replaceChildren(h('div', { class: 'card songs' }, shown.map(s => {
-    const link = safeUrl(s.link), dt = parseDate(s.date);
-    const meta = songTags(s).map(t => h('span', { class: 'tag' }, t));
-    if (dt) meta.push(h('span', null, `${dt[0]}.${dt[1]}.${dt[2]}에 불렀어요`));
-    if (s.memo) meta.push(h('span', null, s.memo));
-    return h('div', { class: 'song' },
-      h('div', null, h('span', { class: 'song-title' }, s.title), s.artist ? h('span', { class: 'song-artist' }, s.artist) : null,
-        meta.length ? h('div', { class: 'song-meta' }, meta) : null),
-      link ? h('a', { class: 'btn small', href: link, target: '_blank', rel: 'noopener' }, '듣기') : h('span'));
-  })));
-}
-$('#songs-q').addEventListener('input', renderSongs);
-$('#songs-random').addEventListener('click', () => {
-  const pool = songsShown();
-  if (!pool.length) return;
-  const s = pool[Math.floor(Math.random() * pool.length)];
-  $('#songs-pick').hidden = false;
-  $('#songs-pick').textContent = `뽑힌 노래는 "${s.title}"${s.artist ? ` (${s.artist})` : ''}`;
-});
 
 /* ---------- 연혁 ---------- */
 let tlOrder = 'new';
@@ -1748,77 +1612,6 @@ function renderTimeline(){
   $list.replaceChildren(h('div', { class: 'tl' }, kids));
 }
 bindSeg('#tl-order', v => { tlOrder = v; renderTimeline(); });
-
-/* ---------- 팬 퀴즈 ---------- */
-const quiz = { list: [], i: 0, score: 0 };
-const quizPool = () => extras.quiz.filter(r => r.q && r.answer);
-function quizBest(){ try { return JSON.parse(store.get('quizBest') || 'null'); } catch (e) { return null; } }
-function quizReset(){
-  const pool = quizPool(), $body = $('#quiz-body'), best = quizBest();
-  quiz.list = [];
-  if (!pool.length){
-    $('#quiz-sub').textContent = '';
-    $body.replaceChildren(h('p', { class: 'empty' }, mode === 'loading' ? '문제를 불러오는 중이에요.'
-      : `아직 문제가 없어요. 구글 시트에 '${TABS.quiz}' 탭을 만들고 첫 줄에 문제, 정답, 오답1, 오답2, 오답3, 해설을 적은 뒤 채우면 여기에 나타나요.`));
-    return;
-  }
-  const n = Math.min(10, pool.length);
-  $('#quiz-sub').textContent = `문제 ${pool.length}개 중에서 ${n}개를 골라 내요.`;
-  $body.replaceChildren(h('div', { class: 'card quiz' },
-    h('p', { class: 'quiz-q' }, `${n}문제, 준비됐나요?`),
-    best ? h('p', { class: 'quiz-fb', style: 'margin:0 0 16px' }, `이 기기의 최고 기록은 ${best.total}문제 중 ${best.score}문제예요.`) : null,
-    h('button', { class: 'btn primary', type: 'button', onclick: quizStart }, '퀴즈 시작')));
-}
-function quizStart(){
-  quiz.list = shuffle(quizPool().slice()).slice(0, 10).map(r => Object.assign({}, r, {
-    opts: shuffle([...new Set([r.answer, r.w1, r.w2, r.w3].filter(Boolean))])
-  }));
-  quiz.i = 0; quiz.score = 0;
-  quizShow();
-}
-function quizShow(){
-  const cur = quiz.list[quiz.i], last = quiz.i === quiz.list.length - 1;
-  const fb = h('p', { class: 'quiz-fb', role: 'status' }), next = h('div', { class: 'd-actions' });
-  const finish = right => {
-    if (right) quiz.score++;
-    fb.textContent = `${right ? '정답이에요!' : `아쉬워요. 정답은 "${cur.answer}"예요.`}${cur.explain ? '\n' + cur.explain : ''}`;
-    next.replaceChildren(h('button', { class: 'btn primary', type: 'button', onclick: () => { if (last) quizResult(); else { quiz.i++; quizShow(); } } }, last ? '결과 보기' : '다음 문제'));
-    next.firstChild.focus();
-  };
-  let body;
-  if (cur.opts.length > 1){
-    body = h('div', { class: 'qopts' }, cur.opts.map(o => h('button', { class: 'qopt', type: 'button', onclick: ev => {
-      const right = o === cur.answer;
-      body.querySelectorAll('.qopt').forEach(btn => {
-        btn.disabled = true;
-        if (btn.dataset.o === cur.answer){ btn.classList.add('ok'); btn.textContent = `정답 ✓  ${btn.dataset.o}`; }
-      });
-      if (!right){ ev.currentTarget.classList.add('no'); ev.currentTarget.textContent = `내 답 ✗  ${o}`; }
-      finish(right);
-    }, 'data-o': o }, o)));
-  } else {
-    // 보기가 없는 문제: 정답을 열어 보고 스스로 채점한다
-    body = h('div', { class: 'd-actions', style: 'margin:0' }, h('button', { class: 'btn', type: 'button', onclick: () => {
-      body.replaceChildren(
-        h('p', { class: 'quiz-fb', style: 'flex-basis:100%; margin:0 0 6px' }, `정답은 "${cur.answer}"예요. 맞혔나요?`),
-        h('button', { class: 'btn small', type: 'button', onclick: () => { body.replaceChildren(); finish(true); } }, '맞혔어요'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => { body.replaceChildren(); finish(false); } }, '틀렸어요'));
-    } }, '정답 보기'));
-  }
-  $('#quiz-body').replaceChildren(h('div', { class: 'card quiz' },
-    h('span', { class: 'quiz-step' }, `${quiz.i + 1} / ${quiz.list.length}`), h('p', { class: 'quiz-q' }, cur.q), body, fb, next));
-}
-function quizResult(){
-  const total = quiz.list.length, best = quizBest(), rate = quiz.score / total;
-  const isBest = !best || rate > best.score / best.total;
-  if (isBest) store.set('quizBest', JSON.stringify({ score: quiz.score, total }));
-  const word = rate === 1 ? '전부 맞혔어요!' : rate >= .7 ? '꽤 잘 아시네요.' : rate >= .4 ? '절반쯤 왔어요.' : '방송을 조금 더 보고 다시 도전해요.';
-  $('#quiz-body').replaceChildren(h('div', { class: 'card quiz' },
-    h('span', { class: 'quiz-step' }, '결과'),
-    h('p', { class: 'quiz-score' }, quiz.score, h('small', null, ` / ${total}문제`)),
-    h('p', { class: 'quiz-fb', style: 'margin:0 0 16px' }, `${word}${isBest && best ? ' 새 기록이에요.' : ''}`),
-    h('button', { class: 'btn primary', type: 'button', onclick: quizStart }, '다시 풀기')));
-}
 
 /* ---------- 그림판 ----------
    320×240 도트 종이. 선과 채우기 모두 번짐 없이 점 단위로 그려서 그림 파일이 아주 작다. */
