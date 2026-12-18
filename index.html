@@ -71,7 +71,12 @@ window.SCHEDULE_CONFIG = {
 
   // 지금 방송 중인지 실시간으로 확인해서 "방송 중"을 띄울지 (위 DRAW_API 서버를 통해 확인해요).
   // false로 하거나 확인이 안 될 때는 일정표 시간 기준으로만 표시해요.
-  SHOW_LIVE: true
+  SHOW_LIVE: true,
+
+  // 일정 관리: 사이트에서 일정을 적으면 구글 시트에 대신 써 주는 기능이에요.
+  // Apps Script를 배포하고 받은 주소(https://script.google.com/macros/s/.../exec)를 넣어요.
+  // 비워 두면 꺼져 있어요. 만드는 법은 '일정 관리 설정.md'에 있어요.
+  SHEET_API: "https://script.google.com/macros/s/AKfycbzj7vaGGXtbtip7L6s0mhyiCXqmKRXeQjTf9weWav5SIIb6pMIt76FTa4bdaC6GhBnxAw/exec"
 };
 </script>
 
@@ -263,6 +268,24 @@ body.on-landing{background:#15122A; background-image:none}
 .landing-links .btn.live{background:#D9362B; border-color:#D9362B; color:#fff}
 .note-live{display:inline-flex; align-items:center; gap:8px; color:var(--marker)}
 .note-live .live-dot{background:var(--marker); width:12px; height:12px}
+
+/* 일정 관리 (관리용) */
+.sch-admin{margin-bottom:26px}
+.sch-admin h2{margin:0; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
+.sch-admin .page-sub{margin:6px 0 14px}
+.sch-list{max-height:none}
+.sch-list td.sch-act{text-align:right}
+.sch-list tr.past td{color:var(--ink-soft)}
+.sch-list tbody tr{cursor:pointer}
+.sch-list tbody tr:hover td{background:color-mix(in srgb, var(--lav) 10%, transparent)}
+.sch-form{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+.sch-form label{display:flex; flex-direction:column; gap:4px; min-width:0; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
+.sch-form .full{grid-column:1 / -1}
+.sch-form input, .sch-form select{
+  width:100%; min-width:0; min-height:44px; padding:6px 12px; border:2px solid var(--line); border-radius:0;
+  background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-family:var(--px)}
+.sch-form .d-actions{grid-column:1 / -1; margin-top:4px}
+.sch-form .hint{grid-column:1 / -1; margin:0; min-height:18px}
 
 /* 코너 공통 */
 :root{--bar:#7A5FCB}
@@ -660,6 +683,29 @@ dialog::backdrop{backdrop-filter:none}
     </section>
   </div>
 
+  <section id="sch-admin" class="card sch-admin" aria-labelledby="sch-admin-title" hidden>
+    <h2 id="sch-admin-title">일정 관리</h2>
+    <p id="sch-sub" class="page-sub" role="status"></p>
+    <div id="sch-login">
+      <div class="dw-post-row">
+        <input id="sch-key" class="search" type="password" placeholder="수정 키" aria-label="수정 키" autocomplete="off">
+        <button id="sch-key-save" class="btn small primary" type="button">관리 모드 켜기</button>
+      </div>
+      <p class="hint">받은 수정 키를 넣으면 일정을 추가하거나 고칠 수 있어요. 키는 이 기기에만 저장돼요.</p>
+    </div>
+    <div id="sch-body" hidden>
+      <div class="d-actions" style="margin-top:0">
+        <button id="sch-add" class="btn small primary" type="button">새 일정 추가</button>
+        <button id="sch-notice" class="btn small" type="button">공지 붙여넣기로 올리기</button>
+        <button id="sch-reload" class="btn small" type="button">새로 고침</button>
+        <button id="sch-off" class="btn small" type="button">관리 모드 끄기</button>
+      </div>
+      <label class="tool-opt"><input id="sch-past" type="checkbox"> 지난 일정도 보기</label>
+      <div id="sch-list" class="tool-out sch-list"></div>
+      <p class="hint">줄을 누르면 고치거나 지울 수 있어요.</p>
+    </div>
+  </section>
+
   <div id="view-schedule" class="layout" data-view="schedule" hidden>
     <section class="cal" aria-labelledby="month-title">
       <div class="cal-head">
@@ -795,7 +841,7 @@ dialog::backdrop{backdrop-filter:none}
     <p id="foot-owner">비공식 팬사이트예요. 방송인 본인과 직접적인 관련은 없어요.</p>
     <p>일정은 바뀔 수 있어요. 확실한 공지는 치지직 커뮤니티에서 확인해 주세요.</p>
     <p id="updated"></p>
-    <p><a id="to-landing" class="text-btn" href="#/" hidden>처음 화면으로</a> <button id="install-btn" class="text-btn" type="button" hidden>홈 화면에 추가</button> <button id="tools-open" class="text-btn" type="button" hidden>공지 변환 도구 (관리용)</button></p>
+    <p><a id="to-landing" class="text-btn" href="#/" hidden>처음 화면으로</a> <button id="install-btn" class="text-btn" type="button" hidden>홈 화면에 추가</button> <button id="tools-open" class="text-btn" type="button" hidden>공지 변환 도구 (관리용)</button> <a id="sch-open" class="text-btn" href="#/schedule/admin" hidden>일정 관리</a></p>
   </footer>
 </div>
 
@@ -836,8 +882,42 @@ dialog::backdrop{backdrop-filter:none}
     <div class="d-actions">
       <button id="tool-copy" class="btn primary" type="button" disabled>시트용 줄 복사</button>
       <button id="tool-copy-head" class="btn" type="button" disabled>머리글 포함 복사</button>
+      <button id="tool-send" class="btn primary" type="button" hidden disabled>시트에 바로 올리기</button>
     </div>
     <p id="tool-msg" class="hint" role="status">복사한 뒤 구글 시트에서 빈 줄의 A칸을 누르고 붙여 넣으세요.</p>
+  </div>
+</dialog>
+
+<dialog id="sch-edit" class="wide" aria-labelledby="sch-edit-title">
+  <div class="sheet">
+    <form method="dialog"><button class="x" type="submit" aria-label="닫기">×</button></form>
+    <h3 id="sch-edit-title" class="dlg-title">새 일정</h3>
+    <form id="sch-form" class="sch-form" novalidate>
+      <label class="full">날짜 <input id="sf-date" type="date" required></label>
+      <label>시작 시간 <input id="sf-start" type="time"></label>
+      <label>종료 시간 (비워도 돼요) <input id="sf-end" type="time"></label>
+      <label class="full">제목 <input id="sf-title" type="text" maxlength="80" autocomplete="off"></label>
+      <label>분류
+        <select id="sf-cat">
+          <option value="">자동 (제목으로 판단)</option>
+          <option>저챗</option><option>노래</option><option>게임</option><option>합방</option><option>특별</option><option>휴방</option><option>미정</option>
+        </select>
+      </label>
+      <label>상태
+        <select id="sf-status">
+          <option value="">확정</option><option>변동 가능</option><option>미정</option>
+        </select>
+      </label>
+      <label class="full">합방 멤버 (쉼표로 구분) <input id="sf-members" type="text" maxlength="100" autocomplete="off"></label>
+      <label class="full">메모 <input id="sf-memo" type="text" maxlength="200" autocomplete="off"></label>
+      <label class="full">링크 (비우면 치지직 채널로 연결돼요) <input id="sf-link" type="url" maxlength="300" placeholder="https://" autocomplete="off"></label>
+      <label class="full">게임 이름 (게임 아카이브에서 묶을 이름. 비워도 돼요) <input id="sf-game" type="text" maxlength="60" autocomplete="off"></label>
+      <div class="d-actions">
+        <button id="sf-save" class="btn primary" type="submit">저장</button>
+        <button id="sf-del" class="btn" type="button" hidden>이 일정 지우기</button>
+      </div>
+      <p id="sf-msg" class="hint" role="status"></p>
+    </form>
   </div>
 </dialog>
 
@@ -854,7 +934,7 @@ dialog::backdrop{backdrop-filter:none}
 
 const CONFIG = Object.assign({
   SHEET_CSV_URL: '', STREAMER: '', LINKS: [], DEFAULT_LIVE_HOURS: 3, REFRESH_MINUTES: 10,
-  DEBUT_DATE: '', ANNIVERSARIES: [], SHOW_TOOLS: true, SITE_TITLE: '', SHOW_COMING_SOON: true, SHEET_TABS: {}, SHOW_LANDING: true, TV_VIDEO: '', DRAW_API: '', CAT_EVERY_MIN: 20, SHOW_LIVE: true
+  DEBUT_DATE: '', ANNIVERSARIES: [], SHOW_TOOLS: true, SITE_TITLE: '', SHOW_COMING_SOON: true, SHEET_TABS: {}, SHOW_LANDING: true, TV_VIDEO: '', DRAW_API: '', CAT_EVERY_MIN: 20, SHOW_LIVE: true, SHEET_API: ''
 }, window.SCHEDULE_CONFIG || {});
 const SITE_TITLE = String(CONFIG.SITE_TITLE || '').trim() || (CONFIG.STREAMER ? `${CONFIG.STREAMER} 팬 페이지` : '팬 페이지');
 const CHANNEL = ((CONFIG.LINKS || []).find(l => l && l.url) || {}).url || '#';
@@ -1473,6 +1553,7 @@ function route(){
   document.body.classList.toggle('on-landing', v === 'landing');
   document.title = sec ? `${sec.label} | ${SITE_TITLE}` : SITE_TITLE;
   if (v === 'draw') showDraw(sub);
+  showSchAdmin(v === 'schedule' && sub === 'admin');
   const changed = v !== lastView; lastView = v;
   return changed;
 }
@@ -2393,7 +2474,7 @@ function toTSV(rows, withHead){
 function updateTools(){
   const res = parseNotice($toolIn.value, $('#tool-fill').checked);
   toolRows = res.rows;
-  $('#tool-copy').disabled = $('#tool-copy-head').disabled = !toolRows.length;
+  $('#tool-copy').disabled = $('#tool-copy-head').disabled = $('#tool-send').disabled = !toolRows.length;
   $toolOut.hidden = !toolRows.length;
   $toolNotes.hidden = !res.notes.length;
   $toolNotes.replaceChildren(...res.notes.map(n => h('li', null, n)));
@@ -2406,6 +2487,7 @@ function updateTools(){
   }
   $('#tool-msg').textContent = $toolIn.value.trim() && !toolRows.length
     ? '날짜로 시작하는 줄을 찾지 못했어요. "12/8 (화) - 제목 < 메모 >" 형식인지 확인해 주세요.'
+    : sch.on ? '"시트에 바로 올리기"를 누르면 시트에 적혀요. 같은 날짜에 이미 있던 일정은 새 내용으로 바뀌어요.'
     : '복사한 뒤 구글 시트에서 빈 줄의 A칸을 누르고 붙여 넣으세요.';
 }
 
@@ -2434,10 +2516,189 @@ $toolIn.addEventListener('input', updateTools);
 $('#tool-fill').addEventListener('change', updateTools);
 $('#tool-copy').addEventListener('click', () => copyRows(false));
 $('#tool-copy-head').addEventListener('click', () => copyRows(true));
+$('#tool-send').addEventListener('click', async ev => {
+  const btn = ev.currentTarget;
+  if (!sch.on || !toolRows.length || sch.busy) return;
+  if (btn.dataset.sure !== '1'){
+    // 같은 날짜의 일정을 바꾸는 일이라 한 번 더 확인한다
+    btn.dataset.sure = '1'; btn.textContent = `한 번 더 누르면 ${toolRows.length}줄을 올려요`;
+    setTimeout(() => { if (btn.dataset.sure === '1'){ btn.dataset.sure = ''; btn.textContent = '시트에 바로 올리기'; } }, 4000);
+    return;
+  }
+  btn.dataset.sure = ''; btn.textContent = '시트에 바로 올리기'; btn.disabled = true; sch.busy = true;
+  $('#tool-msg').textContent = '시트에 적는 중이에요.';
+  try {
+    const d = await schCall('save', { replaceDates: true, rows: toolRows.map(r => ({ date: r.date, start: r.start, end: r.end, title: r.title, cat: r.cat, memo: r.memo, link: r.link, members: r.members, status: r.status, game: '' })) });
+    if (d.ok){
+      schApply(d.rows);
+      $('#tool-msg').textContent = `${d.added}줄을 시트에 올렸어요.${d.removed ? ` 같은 날짜에 있던 ${d.removed}줄은 새 내용으로 바꿨어요.` : ''}`;
+      $schSub.textContent = '공지 내용을 시트에 적었어요.';
+    } else $('#tool-msg').textContent = schMsg(d);
+  } catch (e) { $('#tool-msg').textContent = schNet; }
+  sch.busy = false; btn.disabled = !toolRows.length;
+});
 $('#tools-open').hidden = !CONFIG.SHOW_TOOLS;
 $('#tools-open').addEventListener('click', () => {
   if (typeof $tools.showModal === 'function') $tools.showModal(); else $tools.setAttribute('open', '');
   updateTools();
+});
+
+/* ---------- 일정 관리 (관리용) ----------
+   주소 끝이 #/schedule/admin 이면 나타난다. 수정 키를 넣으면 SHEET_API(Apps Script)가 구글 시트에 대신 적어 준다.
+   구글 계정이나 시트 편집 권한은 필요 없다. 코드는 sheet/Code.gs. */
+const SHEET_API = String(CONFIG.SHEET_API || '').trim();
+const sch = { key: store.get('schKey') || '', on: false, who: '', rows: [], busy: false, editing: null };
+const $schEdit = $('#sch-edit'), $schSub = $('#sch-sub');
+const SCH_ERR = {
+  unauthorized: '수정 키가 맞지 않아요.',
+  changed: '그 사이에 시트가 바뀌었어요. 목록을 새로 불러왔으니 다시 해 주세요.',
+  busy: '다른 사람이 저장하는 중이에요. 잠시 뒤에 다시 해 주세요.',
+  bad_row: '날짜나 제목을 확인해 주세요.',
+  too_many: '한 번에 올릴 수 있는 줄 수를 넘었어요. 나눠서 올려 주세요.',
+  no_sheet: '시트에서 일정 탭을 찾지 못했어요. 스크립트의 SHEET_NAME을 확인해 주세요.'
+};
+async function schCall(action, extra){
+  // 머리글(headers)을 따로 붙이지 않는다: 그래야 브라우저가 사전 확인 없이 바로 보낸다
+  const res = await fetch(SHEET_API, { method: 'POST', body: JSON.stringify(Object.assign({ key: sch.key, action }, extra || {})), redirect: 'follow' });
+  const d = await res.json();
+  if (!d || typeof d !== 'object') throw new Error('bad response');
+  return d;
+}
+const schMsg = d => SCH_ERR[d && d.error] || '저장하지 못했어요. 잠시 뒤에 다시 해 주세요.';
+const schNet = '서버에 닿지 못했어요. 인터넷 연결과 SHEET_API 주소를 확인해 주세요.';
+// 시트에서 받은 줄을 사이트 일정으로 바로 반영한다 (구글 시트 공개 주소는 몇 초 늦게 바뀔 수 있어서)
+function schApply(rows){
+  sch.rows = Array.isArray(rows) ? rows : [];
+  const evs = [];
+  for (const r of sch.rows){
+    const dt = parseDate(r.date);
+    if (dt) evs.push(makeEvent(dt[0], dt[1], dt[2], r.start, r.end, r.title, r.cat, r.memo, r.link, r.members, r.status, r.game));
+  }
+  setEvents(evs); mode = 'live'; lastLoad = Date.now(); setStatus(); renderAll();
+  schRender();
+}
+function schRender(){
+  const ready = !!SHEET_API;
+  $('#sch-login').hidden = !ready || sch.on;
+  $('#sch-body').hidden = !sch.on;
+  $('#sch-open').hidden = !ready || !sch.key;
+  $('#tool-send').hidden = !sch.on;
+  if (!ready){ $schSub.textContent = '아직 연결되지 않았어요. 설정의 SHEET_API에 주소를 넣으면 켜져요.'; return; }
+  if (!sch.on) return;
+  const today = todayKey(), showPast = $('#sch-past').checked;
+  const list = sch.rows.map(r => { const dt = parseDate(r.date); return { r, key: dt ? keyOf(dt[0], dt[1], dt[2]) : '', dt, st: parseTime(r.start) }; })
+    .filter(x => showPast || !x.key || x.key >= today)
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : (a.st == null ? -1 : a.st) - (b.st == null ? -1 : b.st)));
+  if (!list.length){
+    $('#sch-list').replaceChildren(h('p', { class: 'empty', style: 'margin:12px' }, sch.rows.length ? '다가오는 일정이 없어요. "새 일정 추가"로 넣어 보세요.' : '시트에 일정이 아직 없어요.'));
+    return;
+  }
+  $('#sch-list').replaceChildren(h('table', null,
+    h('thead', null, h('tr', null, ['날짜', '시작', '제목', '분류', '멤버', '상태', ''].map(c => h('th', { scope: 'col' }, c)))),
+    h('tbody', null, list.map(x => h('tr', { class: x.key && x.key < today ? 'past' : null, onclick: () => schOpenEdit(x.r) },
+      h('td', null, x.dt ? `${x.dt[1]}/${x.dt[2]} (${DOW[new Date(Date.UTC(x.dt[0], x.dt[1] - 1, x.dt[2])).getUTCDay()]})` : `${x.r.date || '날짜 없음'} ?`),
+      h('td', null, x.st != null ? fmtShort(x.st) : (x.r.start || '–')),
+      h('td', { class: 'wrap-ok' }, x.r.title || '–'),
+      h('td', null, x.r.cat || '–'),
+      h('td', { class: 'wrap-ok' }, x.r.members || '–'),
+      h('td', null, x.r.status || '–'),
+      h('td', { class: 'sch-act' }, h('button', { class: 'text-btn', type: 'button', onclick: ev => { ev.stopPropagation(); schOpenEdit(x.r); } }, '수정')))))));
+}
+async function schLoad(first){
+  if (!SHEET_API || !sch.key || sch.busy) return;
+  sch.busy = true; $schSub.textContent = first ? '수정 키를 확인하는 중이에요.' : '시트를 다시 읽는 중이에요.';
+  try {
+    const d = await schCall('list');
+    if (!d.ok){
+      if (d.error === 'unauthorized'){ sch.on = false; sch.key = ''; store.set('schKey', ''); }
+      $schSub.textContent = schMsg(d);
+    } else {
+      sch.on = true; sch.who = d.who || ''; store.set('schKey', sch.key);
+      $schSub.textContent = `관리 모드예요${sch.who ? ` (${sch.who})` : ''}. 여기서 고치면 구글 시트에 바로 적혀요.`;
+      schApply(d.rows);
+    }
+  } catch (e) { $schSub.textContent = schNet; }
+  sch.busy = false; schRender();
+}
+function showSchAdmin(show){
+  $('#sch-admin').hidden = !show;
+  schRender();   // 바닥글의 "일정 관리" 링크도 여기서 켜고 끈다
+  if (!show) return;
+  if (SHEET_API && sch.key && !sch.on) schLoad(true);
+  else if (SHEET_API && !sch.on) $schSub.textContent = '';
+}
+$('#sch-key-save').addEventListener('click', () => {
+  const v = $('#sch-key').value.trim();
+  if (v.length < 8){ $schSub.textContent = '수정 키는 8자 이상이에요.'; return; }
+  sch.key = v; $('#sch-key').value = ''; schLoad(true);
+});
+$('#sch-key').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('#sch-key-save').click(); });
+$('#sch-off').addEventListener('click', () => {
+  sch.key = ''; sch.on = false; sch.rows = []; store.set('schKey', ''); $schSub.textContent = '관리 모드를 껐어요.'; schRender();
+});
+$('#sch-reload').addEventListener('click', () => schLoad(false));
+$('#sch-past').addEventListener('change', schRender);
+$('#sch-notice').addEventListener('click', () => $('#tools-open').click());
+
+// 추가·수정 창
+function setSelect(el, value){
+  // 시트에 목록에 없는 값이 적혀 있으면 그 값을 선택지로 잠깐 추가한다
+  el.querySelectorAll('option[data-extra]').forEach(o => o.remove());
+  if (value && ![...el.options].some(o => o.value === value)) el.append(h('option', { 'data-extra': '1' }, value));
+  el.value = value || '';
+}
+function schOpenEdit(row){
+  sch.editing = row || null;
+  $('#sch-edit-title').textContent = row ? '일정 고치기' : '새 일정';
+  const dt = row ? parseDate(row.date) : null, st = row ? parseTime(row.start) : null, en = row ? parseTime(row.end) : null;
+  $('#sf-date').value = dt ? keyOf(dt[0], dt[1], dt[2]) : (row ? '' : todayKey());
+  $('#sf-start').value = st != null ? fmtShort(st) : '';
+  $('#sf-end').value = en != null ? fmtShort(en) : '';
+  $('#sf-title').value = row ? row.title : '';
+  setSelect($('#sf-cat'), row ? row.cat : ''); setSelect($('#sf-status'), row ? row.status : '');
+  $('#sf-members').value = row ? row.members : ''; $('#sf-memo').value = row ? row.memo : '';
+  $('#sf-link').value = row ? row.link : ''; $('#sf-game').value = row ? row.game : '';
+  $('#sf-del').hidden = !row; $('#sf-del').dataset.sure = ''; $('#sf-del').textContent = '이 일정 지우기';
+  $('#sf-msg').textContent = ''; $('#sf-save').disabled = $('#sf-del').disabled = false;
+  if (!$schEdit.open){ if (typeof $schEdit.showModal === 'function') $schEdit.showModal(); else $schEdit.setAttribute('open', ''); }
+  (row ? $('#sf-title') : $('#sf-date')).focus();
+}
+$('#sch-add').addEventListener('click', () => schOpenEdit(null));
+$schEdit.addEventListener('click', ev => { if (ev.target === $schEdit) $schEdit.close(); });
+async function schSend(action, extra, okText){
+  if (sch.busy) return false;
+  sch.busy = true; $('#sf-save').disabled = $('#sf-del').disabled = true; $('#sf-msg').textContent = '시트에 적는 중이에요.';
+  let done = false;
+  try {
+    const d = await schCall(action, extra);
+    if (d.ok){ done = true; schApply(d.rows); $schSub.textContent = okText; }
+    else {
+      $('#sf-msg').textContent = schMsg(d);
+      if (d.error === 'changed' && d.rows){ schApply(d.rows); $schSub.textContent = schMsg(d); $schEdit.close(); }
+      if (d.error === 'unauthorized'){ sch.on = false; sch.key = ''; store.set('schKey', ''); $schSub.textContent = schMsg(d); $schEdit.close(); schRender(); }
+    }
+  } catch (e) { $('#sf-msg').textContent = schNet; }
+  sch.busy = false; $('#sf-save').disabled = $('#sf-del').disabled = false;
+  return done;
+}
+$('#sch-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim();
+  const row = { date: v('#sf-date'), start: v('#sf-start'), end: v('#sf-end'), title: v('#sf-title'), cat: v('#sf-cat'),
+    memo: v('#sf-memo'), link: v('#sf-link'), members: v('#sf-members'), status: v('#sf-status'), game: v('#sf-game') };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.date)){ $('#sf-msg').textContent = '날짜를 골라 주세요.'; $('#sf-date').focus(); return; }
+  if (!row.title && (row.cat === '휴방' || row.cat === '미정')) row.title = row.cat;
+  if (!row.title){ $('#sf-msg').textContent = '제목을 적어 주세요. 휴방이면 분류에서 휴방을 고르면 돼요.'; $('#sf-title').focus(); return; }
+  if (row.link && !safeUrl(row.link)){ $('#sf-msg').textContent = '링크는 https:// 로 시작하는 주소여야 해요.'; $('#sf-link').focus(); return; }
+  if (row.cat === '휴방'){ row.start = ''; row.end = ''; }
+  const old = sch.editing;
+  if (old){ row.r = old.r; row.was = { date: old.date, title: old.title }; }
+  if (await schSend('save', { rows: [row] }, old ? '고친 내용을 시트에 적었어요.' : '새 일정을 시트에 적었어요.')) $schEdit.close();
+});
+$('#sf-del').addEventListener('click', async ev => {
+  const old = sch.editing;
+  if (!old || armFirst(ev.currentTarget)) return;
+  if (await schSend('remove', { r: old.r, was: { date: old.date, title: old.title } }, '일정을 시트에서 지웠어요.')) $schEdit.close();
 });
 
 /* ---------- theme ---------- */
