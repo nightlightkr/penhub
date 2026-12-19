@@ -269,6 +269,14 @@ body.on-landing{background:#15122A; background-image:none}
 .note-live{display:inline-flex; align-items:center; gap:8px; color:var(--marker)}
 .note-live .live-dot{background:var(--marker); width:12px; height:12px}
 
+/* 실제 방송 기록 */
+.stats-h{margin:34px 0 0; font-weight:700; font-size:24px; line-height:1.2; font-family:var(--px-s)}
+.stats-h + .page-sub{margin:6px 0 16px}
+.card.wide-val .brow{grid-template-columns:minmax(0, 104px) minmax(0,1fr) 76px}
+.card.wide-val .bval{white-space:nowrap}
+.d-real{margin:-4px 0 12px; font-size:15px; color:var(--lav-deep); font-family:var(--px)}
+.d-real b{font-weight:400; margin-right:8px; padding:0 6px; border:1.5px solid currentColor; font-size:12px; font-family:var(--px-s)}
+
 /* 일정 관리 (관리용) */
 .sch-admin{margin-bottom:26px}
 .sch-admin h2{margin:0; font-weight:700; font-size:30px; line-height:1.1; font-family:var(--px)}
@@ -278,6 +286,8 @@ body.on-landing{background:#15122A; background-image:none}
 .sch-list tr.past td{color:var(--ink-soft)}
 .sch-list tbody tr{cursor:pointer}
 .sch-list tbody tr:hover td{background:color-mix(in srgb, var(--lav) 10%, transparent)}
+.sch-tv{margin-top:18px; padding-top:14px; border-top:1.5px dashed var(--rule)}
+.sch-tv .dw-post-row .search{max-width:none}
 .sch-form{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
 .sch-form label{display:flex; flex-direction:column; gap:4px; min-width:0; font-size:12px; color:var(--ink-soft); font-family:var(--px-s)}
 .sch-form .full{grid-column:1 / -1}
@@ -703,6 +713,14 @@ dialog::backdrop{backdrop-filter:none}
       <label class="tool-opt"><input id="sch-past" type="checkbox"> 지난 일정도 보기</label>
       <div id="sch-list" class="tool-out sch-list"></div>
       <p class="hint">줄을 누르면 고치거나 지울 수 있어요.</p>
+      <div id="sch-tv-box" class="sch-tv">
+        <label for="sch-tv" class="tool-opt" style="margin:0 0 8px">첫 화면 TV에 띄울 유튜브 영상</label>
+        <div class="dw-post-row">
+          <input id="sch-tv" class="search" type="url" placeholder="https://www.youtube.com/watch?v=..." aria-label="유튜브 영상 주소" autocomplete="off">
+          <button id="sch-tv-save" class="btn small" type="button">TV 영상 바꾸기</button>
+        </div>
+        <p id="sch-tv-msg" class="hint" role="status"></p>
+      </div>
     </div>
   </section>
 
@@ -1220,6 +1238,46 @@ let events = [], byKey = new Map(), mode = 'loading', lastLoad = 0, loading = fa
 const LIVE_ON = CONFIG.SHOW_LIVE !== false && !!String(CONFIG.DRAW_API || '').trim();
 const live = { state: 'unknown', title: '', category: '', viewers: null, openMs: null, closeMs: null, okAt: 0, triedAt: 0, busy: false };
 const liveState = () => (LIVE_ON && Date.now() - live.okAt < 5 * 6e4 ? live.state : 'unknown');
+// 실제 방송 기록 (서버가 방송이 켜지고 꺼진 시각을 적어 둔 것). 끝난 방송만, 오래된 순
+let realCasts = [];
+const castClock = ms => fmtClock(kstParts(ms).min);
+function fmtDur(ms){
+  const m = Math.max(0, Math.round(ms / 6e4)), hh = Math.floor(m / 60), mm = m % 60;
+  return hh ? (mm ? `${hh}시간 ${mm}분` : `${hh}시간`) : `${mm}분`;
+}
+// 서버에서 받은 기록을 다듬는다: 15분 안에 다시 켠 것은 한 방송으로 잇고, 5분도 안 되는 것은 뺀다
+function tidyCasts(items){
+  const list = (Array.isArray(items) ? items : [])
+    .filter(x => x && typeof x.open === 'number' && typeof x.close === 'number' && x.close > x.open)
+    .map(x => ({ open: x.open, close: x.close, title: String(x.title || ''), category: String(x.category || ''), peak: +x.peak || 0 }))
+    .sort((a, b) => a.open - b.open);
+  const out = [];
+  for (const c of list){
+    const last = out[out.length - 1];
+    if (last && c.open - last.close < 15 * 6e4){ last.close = Math.max(last.close, c.close); last.peak = Math.max(last.peak, c.peak); if (c.title) last.title = c.title; }
+    else out.push(c);
+  }
+  return out.filter(c => c.close - c.open >= 5 * 6e4);
+}
+// 실제 방송을 일정표의 일정과 잇는다: 예정 시작과 4시간 안쪽으로 가장 가까운 일정, 없으면 같은 날의 시간 없는 일정
+function linkCasts(){
+  for (const e of events) e.actual = null;
+  if (!realCasts.length) return;
+  const shows = events.filter(e => e.cat !== 'off');
+  for (const c of realCasts){
+    let best = null, gap = 4 * 3600e3;
+    for (const e of shows){
+      if (e.start == null) continue;
+      const d = Math.abs(c.open - e.startMs);
+      if (d <= gap){ best = e; gap = d; }
+    }
+    if (!best){
+      const p = kstParts(c.open - 6 * 3600e3), key = keyOf(p.y, p.m, p.d);   // 새벽 6시 전에 켠 방송은 전날 일정으로 본다
+      best = shows.find(e => e.start == null && e.key === key) || null;
+    }
+    if (best) (best.actual || (best.actual = [])).push(c);
+  }
+}
 let hidden = new Set();
 try { hidden = new Set(JSON.parse(store.get('hidden') || '[]')); } catch (e) {}
 const visible = e => !hidden.has(e.cat);
@@ -1444,7 +1502,7 @@ function renderDday(){
   el.replaceChildren(...kids);
 }
 
-function renderAll(){ renderFilters(); renderCalendar(); renderPanel(); renderNote(); renderFoot(); renderDday(); renderHomeWeek(); renderGames(); renderStats(); renderTimeline(); }
+function renderAll(){ linkCasts(); renderFilters(); renderCalendar(); renderPanel(); renderNote(); renderFoot(); renderDday(); renderHomeWeek(); renderGames(); renderStats(); renderTimeline(); }
 
 /* ---------- interactions ---------- */
 function selectDay(key, scroll){
@@ -1484,13 +1542,14 @@ function openDetail(e){
     h('span', { class: `tag c-${e.cat}` }, e.catLabel),
     h('h3', { id: 'detail-title' }, e.title),
     h('p', { class: 'd-when' }, `${e.y}년 ${fmtDate(e)}`, h('br'), e.cat === 'off' ? '하루 쉬어 가는 날' : fmtRange(e)),
+    (e.actual || []).map(c => h('p', { class: 'd-real' }, h('b', null, '실제 방송'), `${castClock(c.open)} – ${castClock(c.close)} · ${fmtDur(c.close - c.open)}`)),
     e.tentative ? h('p', { class: 'd-tent' }, e.tbd
       ? '방송할지 아직 정해지지 않았어요.'
       : [h('span', { class: 'tent-tag', style: 'margin:0 6px 0 0' }, '변동 가능'), '아직 확정되지 않은 일정이에요.']) : null,
     e.members.length ? h('p', { class: 'd-with' }, 'with', e.members.map(n => h('span', { class: 'who' }, n))) : null,
     e.memo ? h('p', { class: 'd-memo' }, e.memo) : null,
     acts.length ? h('div', { class: 'd-actions' }, acts) : null
-  ].filter(Boolean));
+  ].flat().filter(Boolean));
   if (typeof $dlg.showModal === 'function') $dlg.showModal(); else $dlg.setAttribute('open', '');
 }
 $dlg.addEventListener('click', ev => { if (ev.target === $dlg) $dlg.close(); });
@@ -1659,11 +1718,31 @@ function renderStats(){
   const inRange = e => e.startMs >= from && e.startMs < to && happened(e) && !e.tentative && !e.tbd;
   const casts = events.filter(e => inRange(e) && e.cat !== 'off');
   const offs = events.filter(e => inRange(e) && e.cat === 'off');
+  const kpi = (label, value, unit, note) => h('div', { class: 'card kpi' },
+    h('span', { class: 'k-label' }, label), h('span', { class: 'k-value' }, value, unit ? h('small', null, unit) : null), note ? h('span', { class: 'k-note' }, note) : null);
+  const hoursOf = ms => { const v = ms / 3600e3; return v >= 100 ? Math.round(v) : Math.round(v * 10) / 10; };
+  const durNodes = ms => { const m = Math.max(0, Math.round(ms / 6e4)), hh = Math.floor(m / 60), mm = m % 60;
+    return [].concat(hh ? [hh, h('small', null, '시간')] : [], mm || !hh ? [hh ? ' ' : '', mm, h('small', null, '분')] : []); };
+
+  // 실제 방송 기록 (서버가 직접 기록한 시각). 기록이 있을 때만 보인다.
+  const real = [], realIn = realCasts.filter(c => c.open >= from && c.open < to);
+  if (realIn.length){
+    const total = realIn.reduce((sum, c) => sum + (c.close - c.open), 0);
+    const longest = realIn.reduce((x, c) => (c.close - c.open > x.close - x.open ? c : x)), lp = kstParts(longest.open);
+    const peak = Math.max(...realIn.map(c => c.peak || 0)), first = kstParts(realCasts[0].open);
+    const rk = [kpi('실제 방송', realIn.length, '회'), kpi('실제 방송 시간', hoursOf(total), '시간'),
+      kpi('평균 방송 길이', durNodes(total / realIn.length)), kpi('가장 긴 방송', durNodes(longest.close - longest.open), '', `${lp.m}월 ${lp.d}일`)];
+    if (peak > 0) rk.push(kpi('최고 시청자', peak.toLocaleString('ko-KR'), '명'));
+    const byDow = [1, 2, 3, 4, 5, 6, 0].map(d => ({ label: `${DOW[d]}요일`, value: hoursOf(realIn.filter(c => { const p = kstParts(c.open - 6 * 3600e3); return dowOf(p.y, p.m, p.d) === d; }).reduce((sum, c) => sum + (c.close - c.open), 0)) }));
+    real.push(h('h3', { class: 'stats-h' }, '실제 방송 기록'),
+      h('p', { class: 'page-sub' }, `방송이 켜지고 꺼진 시각을 직접 기록한 숫자예요. ${first.y}년 ${first.m}월 ${first.d}일부터 쌓였어요.`),
+      h('div', { class: 'kpis' }, rk), h('div', { class: 'stat-grid' }, Object.assign(barCard('요일별 실제 방송 시간', byDow, '시간'), { className: 'card wide-val' })));
+  }
 
   if (!casts.length && !offs.length){
     $('#stats-sub').textContent = '';
-    $body.replaceChildren(h('p', { class: 'empty' }, mode === 'loading' ? '기록을 불러오는 중이에요.'
-      : statsRange === 'all' ? '아직 지난 방송 기록이 없어요. 일정이 쌓이면 여기에 숫자가 채워져요.' : '이 기간에는 지난 방송 기록이 없어요.'));
+    $body.replaceChildren(...(real.length ? real : [h('p', { class: 'empty' }, mode === 'loading' ? '기록을 불러오는 중이에요.'
+      : statsRange === 'all' ? '아직 지난 방송 기록이 없어요. 일정이 쌓이면 여기에 숫자가 채워져요.' : '이 기간에는 지난 방송 기록이 없어요.')]));
     return;
   }
   const all = casts.concat(offs).sort((a, b) => a.startMs - b.startMs);
@@ -1673,8 +1752,6 @@ function renderStats(){
   const dayMs = [...new Set(casts.map(e => kstMs(e.y, e.m, e.d)))].sort((x, y) => x - y);
   let streak = 0, run = 0;
   dayMs.forEach((ms, i) => { run = i && ms - dayMs[i - 1] === 864e5 ? run + 1 : 1; streak = Math.max(streak, run); });
-  const kpi = (label, value, unit, note) => h('div', { class: 'card kpi' },
-    h('span', { class: 'k-label' }, label), h('span', { class: 'k-value' }, value, unit ? h('small', null, unit) : null), note ? h('span', { class: 'k-note' }, note) : null);
   const kpis = [kpi('방송 횟수', casts.length, '회'), kpi('방송한 날', dayMs.length, '일'), kpi('휴방', offs.length, '일')];
   if (streak > 1) kpis.push(kpi('가장 긴 연속 방송', streak, '일'));
   const hours = new Map();
@@ -1684,7 +1761,7 @@ function renderStats(){
     if (n > 1) kpis.push(kpi('가장 자주 시작한 시간', `${hh < 12 ? '오전' : '오후'} ${hh % 12 || 12}시`, '', `${n}회`));
   }
   const timed = casts.filter(e => e.start != null && e.end != null);
-  if (timed.length){
+  if (timed.length && !realIn.length){   // 실제 기록이 있으면 아래 '실제 방송 시간'이 대신한다
     const total = timed.reduce((s, e) => s + (e.endMs - e.startMs), 0) / 3600e3;
     kpis.push(kpi('방송 시간', total >= 100 ? Math.round(total) : Math.round(total * 10) / 10, '시간', timed.length < casts.length ? `종료 시간이 적힌 ${timed.length}회 기준` : ''));
   }
@@ -1712,7 +1789,7 @@ function renderStats(){
       cards.push(barCard('월별 방송', rows, '회'));
     }
   }
-  $body.replaceChildren(h('div', { class: 'kpis' }, kpis), h('div', { class: 'stat-grid' }, cards));
+  $body.replaceChildren(h('div', { class: 'kpis' }, kpis), h('div', { class: 'stat-grid' }, cards), ...real);
 }
 bindSeg('#stats-range', v => { statsRange = v; renderStats(); });
 
@@ -2547,7 +2624,7 @@ $('#tools-open').addEventListener('click', () => {
    주소 끝이 #/schedule/admin 이면 나타난다. 수정 키를 넣으면 SHEET_API(Apps Script)가 구글 시트에 대신 적어 준다.
    구글 계정이나 시트 편집 권한은 필요 없다. 코드는 sheet/Code.gs. */
 const SHEET_API = String(CONFIG.SHEET_API || '').trim();
-const sch = { key: store.get('schKey') || '', on: false, who: '', rows: [], busy: false, editing: null };
+const sch = { key: store.get('schKey') || '', on: false, who: '', rows: [], busy: false, editing: null, tv: '', ver: 0 };
 const $schEdit = $('#sch-edit'), $schSub = $('#sch-sub');
 const SCH_ERR = {
   unauthorized: '수정 키가 맞지 않아요.',
@@ -2555,7 +2632,9 @@ const SCH_ERR = {
   busy: '다른 사람이 저장하는 중이에요. 잠시 뒤에 다시 해 주세요.',
   bad_row: '날짜나 제목을 확인해 주세요.',
   too_many: '한 번에 올릴 수 있는 줄 수를 넘었어요. 나눠서 올려 주세요.',
-  no_sheet: '시트에서 일정 탭을 찾지 못했어요. 스크립트의 SHEET_NAME을 확인해 주세요.'
+  no_sheet: '시트에서 일정 탭을 찾지 못했어요. 스크립트의 SHEET_NAME을 확인해 주세요.',
+  bad_action: '시트 스크립트가 예전 버전이에요. 새 Code.gs를 붙여 넣고 새 버전으로 배포해 주세요.',
+  bad_settings: "시트의 설정 탭 첫 줄이 '항목', '값'이 아니에요. 첫 줄을 그렇게 고쳐 주세요."
 };
 async function schCall(action, extra){
   // 머리글(headers)을 따로 붙이지 않는다: 그래야 브라우저가 사전 확인 없이 바로 보낸다
@@ -2614,6 +2693,8 @@ async function schLoad(first){
       $schSub.textContent = schMsg(d);
     } else {
       sch.on = true; sch.who = d.who || ''; store.set('schKey', sch.key);
+      sch.ver = +d.version || 1; sch.tv = typeof d.tv === 'string' ? d.tv : '';
+      $('#sch-tv').value = sch.tv; $('#sch-tv-msg').textContent = sch.ver < 2 ? SCH_ERR.bad_action : '비워 두고 누르면 기본 영상으로 돌아가요.';
       $schSub.textContent = `관리 모드예요${sch.who ? ` (${sch.who})` : ''}. 여기서 고치면 구글 시트에 바로 적혀요.`;
       schApply(d.rows);
     }
@@ -2637,6 +2718,24 @@ $('#sch-off').addEventListener('click', () => {
   sch.key = ''; sch.on = false; sch.rows = []; store.set('schKey', ''); $schSub.textContent = '관리 모드를 껐어요.'; schRender();
 });
 $('#sch-reload').addEventListener('click', () => schLoad(false));
+// 첫 화면 TV 영상: 시트의 '설정' 탭에 적힌다
+$('#sch-tv-save').addEventListener('click', async () => {
+  const v = $('#sch-tv').value.trim(), $m = $('#sch-tv-msg');
+  if (v && !(safeUrl(v) && ytId(v))){ $m.textContent = '유튜브 영상 주소를 넣어 주세요. 예: https://www.youtube.com/watch?v=...'; return; }
+  if (sch.busy) return;
+  sch.busy = true; $('#sch-tv-save').disabled = true; $m.textContent = '시트에 적는 중이에요.';
+  try {
+    const d = await schCall('setting', { name: 'tv', value: v ? safeUrl(v) : '' });
+    if (d.ok){
+      sch.tv = d.tv || '';
+      // 첫 화면에 바로 반영한다 (시트 공개 주소는 조금 늦게 바뀔 수 있어서)
+      extras.settings = extras.settings.filter(r => !/tv|영상|유튜브/i.test(r.key)).concat(sch.tv ? [{ key: 'TV 영상', value: sch.tv }] : []);
+      renderLanding();
+      $m.textContent = sch.tv ? 'TV 영상을 바꿨어요. 첫 화면에서 확인해 보세요.' : 'TV 영상을 비웠어요. 기본 영상이 나와요.';
+    } else $m.textContent = schMsg(d);
+  } catch (e) { $m.textContent = schNet; }
+  sch.busy = false; $('#sch-tv-save').disabled = false;
+});
 $('#sch-past').addEventListener('change', schRender);
 $('#sch-notice').addEventListener('click', () => $('#tools-open').click());
 
@@ -2765,6 +2864,7 @@ async function pollLive(){
     const d = res.ok ? await res.json() : null;
     if (!d || d.ok !== true || typeof d.live !== 'boolean') throw new Error('live');
     const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+    if (live.state === 'on' && !d.live) setTimeout(loadCasts, 4000);   // 방금 끝난 방송이 기록에 들어왔을 것
     Object.assign(live, {
       state: d.live ? 'on' : 'off', okAt: Date.now(),
       title: typeof d.title === 'string' ? d.title.slice(0, 120) : '',
@@ -2774,6 +2874,19 @@ async function pollLive(){
   } catch (e) { /* 실패하면 마지막으로 확인한 상태를 5분까지만 믿는다 (liveState) */ }
   live.busy = false;
   renderLive();
+}
+// 실제 방송 기록 받아 오기. 서버가 예전 버전이면(주소 없음) 조용히 넘어간다.
+let castsAt = 0;
+async function loadCasts(){
+  if (!DRAW_API || CONFIG.SHOW_LIVE === false) return;
+  castsAt = Date.now();
+  try {
+    const res = await fetch(`${DRAW_API}/api/sessions`);
+    if (!res.ok) return;
+    const d = await res.json(), next = tidyCasts(d && d.items);
+    if (JSON.stringify(next) === JSON.stringify(realCasts)) return;
+    realCasts = next; renderAll();
+  } catch (e) { /* 기록이 없어도 사이트는 그대로 돌아간다 */ }
 }
 // 방송 중이거나 일정 시간이 가까우면 1분마다, 아니면 3분마다 확인한다. 화면을 안 보고 있으면 쉰다.
 let liveTimer = 0;
@@ -2793,7 +2906,7 @@ function liveLoop(){
 /* ---------- start ---------- */
 $('#site-title').textContent = SITE_TITLE;
 if (CONFIG.STREAMER) $('#foot-owner').textContent = `비공식 팬사이트예요. ${CONFIG.STREAMER} 님과 직접적인 관련은 없어요.`;
-renderLinks(); renderDesk(); renderLanding(); route(); paintThemeBtn(); renderAll(); load(); liveLoop();
+renderLinks(); renderDesk(); renderLanding(); route(); paintThemeBtn(); renderAll(); load(); liveLoop(); loadCasts();
 
 // 홈 화면에 추가: 사이트로 올렸을 때만 켜진다 (내 컴퓨터에서 파일로 열면 꺼져 있어요)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2813,7 +2926,7 @@ setInterval(() => {
   renderLive();
 }, 30e3);
 const refreshMs = Math.max(1, +CONFIG.REFRESH_MINUTES || 10) * 6e4;
-setInterval(() => { if (document.visibilityState === 'visible' && CONFIG.SHEET_CSV_URL) load(); }, refreshMs);
+setInterval(() => { if (document.visibilityState === 'visible' && CONFIG.SHEET_CSV_URL) load(); if (document.visibilityState === 'visible') loadCasts(); }, refreshMs);
 document.addEventListener('visibilitychange', () => {
   liveLoop();
   if (document.visibilityState === 'visible' && CONFIG.SHEET_CSV_URL && Date.now() - lastLoad > 5 * 6e4) load();
