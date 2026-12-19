@@ -96,7 +96,7 @@ window.SCHEDULE_CONFIG = {
   --lav:#9A7FDB; --lav-deep:#5E45A8; --gold:#E3AE2F; --marker:#E0483E; --sat:#3F7FC4;
   --note:#FFF3C4; --note-ink:#3B3020; --note-soft:#857652; --tape:rgba(154,127,219,.34);
   --btn-bg:#5E45A8; --btn-ink:#FFFFFF;
-  --c-talk:#9A7FDB; --c-song:#EC86AF; --c-game:#5AA3DE; --c-collab:#45B894; --c-special:#E0A62A; --c-off:#A9A2B8; --c-etc:#B39DDB;
+  --c-talk:#9A7FDB; --c-song:#EC86AF; --c-game:#5AA3DE; --c-collab:#45B894; --c-special:#E0A62A; --c-random:#DD5F3A; --c-off:#A9A2B8; --c-etc:#B39DDB;
   --px:"Galmuri14","Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif;     /* 15·30·45px에 쓰는 글꼴 */
   --px-s:"Galmuri11","Galmuri14","Apple SD Gothic Neo","Malgun Gothic",sans-serif;   /* 12·24·36px에 쓰는 글꼴 */
   --hand:var(--px); --body:var(--px);
@@ -110,7 +110,7 @@ window.SCHEDULE_CONFIG = {
     --lav:#B49CF0; --lav-deep:#C9B6FF; --gold:#F0C55A; --marker:#FF6E61; --sat:#7DB6F0;
     --note:#2F2918; --note-ink:#F7EBC6; --note-soft:#C8B887; --tape:rgba(180,156,240,.3);
     --btn-bg:#B49CF0; --btn-ink:#1A1426;
-    --c-talk:#B49CF0; --c-song:#F39BC0; --c-game:#74B6EE; --c-collab:#5CCDA8; --c-special:#EDBB45; --c-off:#8D86A0; --c-etc:#C3B2E8;
+    --c-talk:#B49CF0; --c-song:#F39BC0; --c-game:#74B6EE; --c-collab:#5CCDA8; --c-special:#EDBB45; --c-random:#EE6E47; --c-off:#8D86A0; --c-etc:#C3B2E8;
     color-scheme:dark;
   }
 }
@@ -120,7 +120,7 @@ window.SCHEDULE_CONFIG = {
   --lav:#B49CF0; --lav-deep:#C9B6FF; --gold:#F0C55A; --marker:#FF6E61; --sat:#7DB6F0;
   --note:#2F2918; --note-ink:#F7EBC6; --note-soft:#C8B887; --tape:rgba(180,156,240,.3);
   --btn-bg:#B49CF0; --btn-ink:#1A1426;
-  --c-talk:#B49CF0; --c-song:#F39BC0; --c-game:#74B6EE; --c-collab:#5CCDA8; --c-special:#EDBB45; --c-off:#8D86A0; --c-etc:#C3B2E8;
+  --c-talk:#B49CF0; --c-song:#F39BC0; --c-game:#74B6EE; --c-collab:#5CCDA8; --c-special:#EDBB45; --c-random:#EE6E47; --c-off:#8D86A0; --c-etc:#C3B2E8;
   color-scheme:dark;
 }
 
@@ -535,7 +535,7 @@ body.on-landing{background:#15122A; background-image:none}
 .note .tent-tag{margin-left:0; border-color:var(--note-soft); color:var(--note-soft)}
 
 .c-talk{--c:var(--c-talk)} .c-song{--c:var(--c-song)} .c-game{--c:var(--c-game)}
-.c-collab{--c:var(--c-collab)} .c-special{--c:var(--c-special)} .c-off{--c:var(--c-off)} .c-etc{--c:var(--c-etc)}
+.c-collab{--c:var(--c-collab)} .c-special{--c:var(--c-special)} .c-random{--c:var(--c-random)} .c-off{--c:var(--c-off)} .c-etc{--c:var(--c-etc)}
 
 /* ---------- footer ---------- */
 .foot{margin-top:44px; padding-top:16px; border-top:1.5px dashed var(--rule); color:var(--ink-soft); font-size:12px; font-family:var(--px-s)}
@@ -918,7 +918,7 @@ dialog::backdrop{backdrop-filter:none}
       <label>분류
         <select id="sf-cat">
           <option value="">자동 (제목으로 판단)</option>
-          <option>저챗</option><option>노래</option><option>게임</option><option>합방</option><option>특별</option><option>휴방</option><option>미정</option>
+          <option>저챗</option><option>노래</option><option>게임</option><option>합방</option><option>특별</option><option>랜덤</option><option>휴방</option><option>미정</option>
         </select>
       </label>
       <label>상태
@@ -1030,8 +1030,10 @@ function fmtClock(min){
   return `${hh < 12 ? '오전' : '오후'} ${h12}:${pad(mm)}`;
 }
 function fmtShort(min){ if (min == null) return ''; const v = norm(min); return `${pad(Math.floor(v / 60))}:${pad(v % 60)}`; }
+// 시작 시간이 없는 일정에 쓰는 말. 랜덤 방송은 원래 시간을 정하지 않는다
+const noTime = e => (e && e.cat === 'random' ? '시간 랜덤' : '시간 미정');
 function fmtRange(e){
-  if (e.start == null) return '시간 미정';
+  if (e.start == null) return noTime(e);
   return e.end != null ? `${fmtClock(e.start)} – ${fmtClock(e.end)}` : `${fmtClock(e.start)} 시작`;
 }
 function fmtDate(e){ return `${e.m}월 ${e.d}일 (${DOW[dowOf(e.y, e.m, e.d)]})`; }
@@ -1057,16 +1059,18 @@ const CATS = [
   { id: 'off',     keys: ['휴방', '휴식', '쉬는', '휴무', 'off'] },
   { id: 'collab',  keys: ['합방', '콜라보', '합동', 'collab'] },
   { id: 'special', keys: ['특별', '이벤트', '기념', '생일', 'special', 'event'] },
+  { id: 'random',  keys: ['게릴라', '게릴', '랜덤', '깜짝', 'random', 'guerrilla'] },   // 예고 없이 켜는 방송. 화면에는 '랜덤'으로 보인다
   { id: 'song',    keys: ['노래', '가라오케', '노방', 'song', 'sing'] },
   { id: 'game',    keys: ['게임', '마크', '마인크래프트', '이터널', '배그', '발로', 'game'] },
   { id: 'talk',    keys: ['저챗', '잡담', '토크', '소통', '저스트채팅', 'talk'] }
 ];
-const ORDER = ['talk', 'song', 'game', 'collab', 'special', 'off', 'etc'];
-const CAT_NAME = { talk: '저챗', song: '노래', game: '게임', collab: '합방', special: '특별', off: '휴방', etc: '기타' };
+const ORDER = ['talk', 'song', 'game', 'collab', 'special', 'random', 'off', 'etc'];
+const CAT_NAME = { talk: '저챗', song: '노래', game: '게임', collab: '합방', special: '특별', random: '랜덤', off: '휴방', etc: '기타' };
 
 function detectCat(catText, title){
   const find = s => { for (const c of CATS) if (c.keys.some(k => s.includes(k))) return c.id; return null; };
   const c = (catText || '').toLowerCase().replace(/\s+/g, '');
+  if (c === '게') return 'random';   // 분류 칸에 '게'라고만 적은 것은 게릴라(랜덤)로 본다
   if (c) return find(c) || 'etc';
   return find((title || '').toLowerCase().replace(/\s+/g, '')) || 'etc';
 }
@@ -1154,6 +1158,7 @@ function makeEvent(y, m, d, startText, endText, title, catText, memo, link, memb
     tbd: /^(미정|tbd)$/i.test((title || '').trim()),
     game: (gameText || '').trim()   // 게임 아카이브에서 묶을 이름. 비우면 분류가 '게임'인 방송의 제목을 쓴다
   };
+  if (cat === 'random' && /^(게릴라?|랜덤|깜짝)(\s*방송)?$/.test(e.title)) e.title = '';
   if (!e.title) e.title = cat === 'off' ? '휴방' : `${e.catLabel} 방송`;
   e.startMs = kstMs(y, m, d, start == null ? 0 : start);
   if (start == null) e.endMs = kstMs(y, m, d, 1440);
@@ -1359,7 +1364,7 @@ function renderCalendar(){
             onclick: ev => { ev.stopPropagation(); selectDay(key, false); openDetail(e); }
           }, e.cat === 'off' ? (e.tentative ? '휴방?' : '휴방')
             : (e.tbd && e.start == null) ? '미정'
-            : [h('span', { class: 't' }, e.start != null ? fmtShort(e.start) : '시간 미정'), h('span', { class: 'n' }, e.title)])),
+            : [h('span', { class: 't' }, e.start != null ? fmtShort(e.start) : noTime(e)), h('span', { class: 'n' }, e.title)])),
           evs.length > 3 ? h('span', { class: 'more' }, `+${evs.length - 3}개 더`) : null),
         h('div', { class: 'dots', 'aria-hidden': 'true' }, evs.slice(0, 4).map(e => h('i', { class: `c-${e.cat}${e.tentative ? ' tent' : ''}` })))
       );
@@ -1375,7 +1380,7 @@ function itemNode(e, showDate, noDim){
   const open = e.tbd && e.start == null;   // 방송 여부부터 미정인 날
   if (e.cat === 'off') when = showDate ? relDay(e) : '하루 쉬어요';
   else if (open) when = showDate ? relDay(e) : '방송할지 아직 미정';
-  else when = showDate ? `${relDay(e)} ${e.start != null ? fmtClock(e.start) : '시간 미정'}` : fmtRange(e);
+  else when = showDate ? `${relDay(e)} ${e.start != null ? fmtClock(e.start) : noTime(e)}` : fmtRange(e);
   return h('button', { type: 'button', class: `item c-${e.cat}${e.endMs < now ? ' past' : ''}`, onclick: () => openDetail(e) },
     h('span', { class: 'bar', 'aria-hidden': 'true' }),
     h('span', null,
@@ -2289,7 +2294,7 @@ const F_SMALL = '"Galmuri11","Galmuri14","Apple SD Gothic Neo","Malgun Gothic",s
 const PAL = {
   paper: '#F7F4FC', dot: '#DCD2EF', card: '#FFFFFF', ink: '#2F2545', soft: '#6B6184', faint: '#B9B0CF', rule: '#E4DDF2',
   lav: '#9A7FDB', marker: '#E0483E', sat: '#3F7FC4',
-  talk: '#9A7FDB', song: '#EC86AF', game: '#5AA3DE', collab: '#45B894', special: '#E0A62A', off: '#A9A2B8', etc: '#B39DDB'
+  talk: '#9A7FDB', song: '#EC86AF', game: '#5AA3DE', collab: '#45B894', special: '#E0A62A', random: '#DD5F3A', off: '#A9A2B8', etc: '#B39DDB'
 };
 
 // 공지와 같은 월요일 시작 기준
@@ -2381,7 +2386,7 @@ function drawWeek(days, range){
         if (!e.tbd) pill(e.catLabel, false);
         if (e.tentative) pill('변동 가능', true);
         ctx.fillStyle = PAL.soft; ctx.font = `30px ${F_BODY}`;
-        ctx.fillText(e.start != null ? fmtClock(e.start) : '시간 미정', TX, ey + 40);
+        ctx.fillText(e.start != null ? fmtClock(e.start) : noTime(e), TX, ey + 40);
         ctx.fillStyle = PAL.ink; ctx.font = `36px ${F_SMALL}`;
         ctx.fillText(fitText(ctx, e.title, rx - NX - 6), NX, ey + 41);
         if (e.members.length){
@@ -2409,7 +2414,7 @@ async function renderWeek(){
   $('#wk-range').textContent = range;
   $('#wk-msg').textContent = '';
   // 그림에 쓸 글자의 폰트를 먼저 불러온다 (안 불러와지면 기기 기본 글꼴로 그려요)
-  const text = `${CONFIG.STREAMER}주간일정${range}일월화수목금토휴방미정변동가능시간오전오후with없음` +
+  const text = `${CONFIG.STREAMER}주간일정${range}일월화수목금토휴방미정변동가능시간랜덤오전오후with없음` +
     days.map(d => d.evs.map(e => e.title + e.catLabel + e.members.join('')).join('')).join('');
   if (document.fonts && document.fonts.load){
     const want = Promise.all([document.fonts.load('30px Galmuri14', text), document.fonts.load('24px Galmuri11', text + '팬이만든비공식표예요은바뀔수있어0123456789:/.,()')]);
@@ -2520,6 +2525,7 @@ function parseNotice(text, fillTbd){
     else if (exc.has(da)) start = exc.get(da);
     else if (tbd) start = fillTbd ? def : null;
     else if (titleTime != null) start = titleTime;
+    else if (cat === '랜덤') start = noteTime;   // 게릴라(랜덤) 방송은 괄호 안에 시간이 있을 때만 넣고, 없으면 비워 둔다
     else if (/아침|새벽|낮|점심|오전/.test(title)){ notes.push(`${label}: 제목에 시간대가 적혀 있어서 기본 시간을 넣지 않았어요. 시작 칸을 직접 채워 주세요.`); }
     else if (noteTime != null && (def == null || noteTime < def)){ start = noteTime; notes.push(`${label}: 괄호 안의 시간(${fmtClock(noteTime)})을 시작 시간으로 넣었어요.`); }
     else if (def != null) start = def;
